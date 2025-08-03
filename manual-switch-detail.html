@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>手摇道岔操作详细分析 - 城市轨道交通应急处置</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: rgba(255,255,255,0.95);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header .subtitle {
+            color: #7f8c8d;
+            font-size: 1.2em;
+        }
+        
+        .nav-back {
+            background: #e74c3c;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-back:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+        
+        .content-section {
+            background: rgba(255,255,255,0.95);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .section-title {
+            color: #2c3e50;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #e74c3c;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title .icon {
+            margin-right: 15px;
+            font-size: 1.2em;
+        }
+        
+        .principle-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .principle-card {
+            background: linear-gradient(135deg, #fd79a8 0%, #e84393 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .principle-card h4 {
+            font-size: 1.3em;
+            margin-bottom: 10px;
+        }
+        
+        .operation-step {
+            background: #f8f9fa;
+            border-left: 4px solid #e74c3c;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 0 10px 10px 0;
+            position: relative;
+        }
+        
+        .operation-step::before {
+            content: attr(data-step);
+            position: absolute;
+            left: -15px;
+            top: 15px;
+            background: #e74c3c;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .operation-step h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+        
+        .safety-warning {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 3px solid #ff4757;
+        }
+        
+        .safety-warning h4 {
+            font-size: 1.4em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .safety-warning h4::before {
+            content: "⚠️";
+            margin-right: 10px;
+            font-size: 1.5em;
+        }
+        
+        .attention-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .attention-list li {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            position: relative;
+            padding-left: 50px;
+        }
+        
+        .attention-list li::before {
+            content: "⚠️";
+            position: absolute;
+            left: 15px;
+            top: 15px;
+            font-size: 1.2em;
+        }
+        
+        .case-study {
+            background: linear-gradient(135deg, #ff7675 0%, #d63031 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .case-study h4 {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+        }
+        
+        .case-lesson {
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        
+        .tools-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .tools-table th,
+        .tools-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .tools-table th {
+            background: #e74c3c;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .tools-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .highlight-box {
+            background: linear-gradient(135deg, #00b894 0%, #00a085 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .highlight-box h4 {
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .condition-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .condition-item {
+            background: #e8f4fd;
+            border: 2px solid #e74c3c;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .condition-item strong {
+            color: #2c3e50;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .force-indicator {
+            background: linear-gradient(135deg, #fdcb6e 0%, #e17055 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .force-indicator h4 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+        
+        .force-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .principle-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .content-section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="nav-back" onclick="goBack()">← 返回上级</button>
+        
+        <div class="header">
+            <h1>🔧 手摇道岔操作详细分析</h1>
+            <p class="subtitle">城市轨道交通信号设备故障应急处置关键技术</p>
+        </div>
+        
+        <div class="content-section">
+            <h2 class="section-title">
+                <span class="icon">🎯</span>
+                基本原则与安全要求
+            </h2>
+            <div class="principle-grid">
+                <div class="principle-card">
+                    <h4>安全第一原则</h4>
+                    <p>手摇道岔操作必须确保人身安全和设备安全，严格按照操作规程执行，不得违章作业。</p>
+                </div>
+                <div class="principle-card">
+                    <h4>双人作业原则</h4>
+                    <p>手摇道岔操作必须由两人配合完成，一人操作，一人监护，确保操作安全可靠。</p>
+                </div>
+                <div class="principle-card">
+                    <h4>确认到位原则</h4>
+                    <p>道岔转换完成后必须确认道岔完全到位，锁闭可靠，方可放行列车。</p>
+                </div>
+                <div class="principle-card">
+                    <h4>记录完整原则</h4>
+                    <p>详细记录操作过程、时间、人员等信息，确保操作过程可追溯。</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="content-section">
+            <h2 class="section-title">
+                <span class="icon">🔧</span>
+                操作前准备工作
+            </h2>
+            
+            <div class="highlight-box">
+                <h4>必备工具和设备</h4>
+                <table class="tools-table">
+                    <thead>
+                        <tr>
+                            <th>工具名称</th>
+                            <th>规格要求</th>
+                            <th>用途说明</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>道岔钥匙</td>
+                            <td>专用钥匙</td>
+                            <td>解锁道岔电动转换装置</td>
+                        </tr>
+                        <tr>
+                            <td>手摇把</td>
+                            <td>标准规格</td>
+                            <td>手动转换道岔位置</td>
+                        </tr>
+                        <tr>
+                            <td>防护用品</td>
+                            <td>反光背心、安全帽</td>
+                            <td>人身安全防护</td>
+                        </tr>
+                        <tr>
+                            <td>通信设备</td>
+                            <td>对讲机或电话</td>
+                            <td>与调度保持联系</td>
+                        </tr>
+                        <tr>
+                            <td>照明设备</td>
+                            <td>手电筒或头灯</td>
+                            <td>夜间或光线不足时使用</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="condition-grid">
+                <div class="condition-item">
+                    <strong>天气条件</strong>
+                    <span>无雷电、大风等恶劣天气</span>
+                </div>
+                <div class="condition-item">
+                    <strong>设备状态</strong>
+                    <span>道岔机械部分完好</span>
+                </div>
+                <div class="condition-item">
+                    <strong>人员配置</strong>
+                    <span>两名持证作业人员</span>
+                </div>
+                <div class="condition-item">
+                    <strong>通信畅通</strong>
+                    <span>与调度联系正常</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="content-section">
+            <h2 class="section-title">
+                <span class="icon">📋</span>
+                标准操作流程
+            </h2>
+            
+            <div class="operation-step" data-step="1">
+                <h4>接受调度指令</h4>
+                <p><strong>接受行车调度员手摇道岔的调度指令，明确道岔编号、转换方向等关键信息。</strong></p>
+                <p>• 确认道岔编号和位置<br>
+                • 明确转换方向（定位/反位）<br>
+                • 记录指令时间和内容</p>
+            </div>
+            
+            <div class="operation-step" data-step="2">
+                <h4>现场安全确认</h4>
+                <p><strong>到达现场后，首先确认道岔区域安全，无列车占用，无人员作业。</strong></p>
+                <p>• 检查道岔前后是否有列车<br>
+                • 确认作业区域安全<br>
+                • 设置必要的安全防护</p>
+            </div>
+            
+            <div class="operation-step" data-step="3">
+                <h4>解锁道岔</h4>
+                <p><strong>使用专用钥匙解锁道岔电动转换装置，断开电气连接。</strong></p>
+                <p>• 插入道岔钥匙<br>
+                • 按规定方向转动解锁<br>
+                • 确认解锁指示正常</p>
+            </div>
+            
+            <div class="operation-step" data-step="4">
+                <h4>安装手摇把</h4>
+                <p><strong>将手摇把正确安装到道岔转换装置上，确保连接牢固。</strong></p>
+                <p>• 检查手摇把完好性<br>
+                • 正确插入转换装置<br>
+                • 确认连接可靠</p>
+            </div>
+            
+            <div class="operation-step" data-step="5">
+                <h4>转换道岔</h4>
+                <p><strong>按照指令要求的方向转换道岔，操作过程中保持均匀用力。</strong></p>
+                <div class="force-indicator">
+                    <h4>标准操作力</h4>
+                    <div class="force-value">≤ 200N</div>
+                    <p>超过此力值应停止操作，检查原因</p>
+                </div>
+                <p>• 缓慢均匀转动手摇把<br>
+                • 感受转换阻力变化<br>
+                • 转换到位后停止操作</p>
+            </div>
+            
+            <div class="operation-step" data-step="6">
+                <h4>确认到位</h4>
+                <p><strong>目视检查道岔尖轨与基本轨密贴，确认道岔完全转换到位。</strong></p>
+                <p>• 检查尖轨与基本轨贴合<br>
+                • 确认无异物卡阻<br>
+                • 验证转换位置正确</p>
+            </div>
+            
+            <div class="operation-step" data-step="7">
+                <h4>锁闭道岔</h4>
+                <p><strong>拆除手摇把，使用钥匙锁闭道岔，恢复电气连接。</strong></p>
+                <p>• 拆除手摇把并妥善保管<br>
+                • 转动钥匙锁闭道岔<br>
+                • 确认锁闭指示正常</p>
+            </div>
+            
+            <div class="operation-step" data-step="8">
+                <h4>汇报完成</h4>
+                <p><strong>向行车调度员汇报道岔转换完成情况，等待进一步指令。</strong></p>
+                <p>• 汇报操作完成时间<br>
+                • 确认道岔位置状态<br>
+                • 记录操作全过程</p>
+            </div>
+        </div>
+        
+        <div class="content-section">
+            <h2 class="section-title">
+                <span class="icon">⚠️</span>
+                安全注意事项
+            </h2>
+            
+            <div class="safety-warning">
+                <h4>严禁事项</h4>
+                <p>• <strong>严禁在有列车占用时操作道岔</strong><br>
+                • <strong>严禁单人作业</strong><br>
+                • <strong>严禁使用过大力量强行转换</strong><br>
+                • <strong>严禁在恶劣天气条件下作业</strong></p>
+            </div>
+            
+            <ul class="attention-list">
+                <li><strong>力量控制：</strong>手摇道岔时用力应均匀，不得超过200N，如遇阻力过大应立即停止并查明原因</li>
+                <li><strong>位置确认：</strong>道岔转换后必须目视确认尖轨与基本轨密贴，间隙符合要求</li>
+                <li><strong>工具管理：</strong>手摇把使用完毕后必须立即拆除，不得长时间留在道岔上</li>
+                <li><strong>通信保持：</strong>整个操作过程中保持与调度的通信联系，及时汇报操作进展</li>
+                <li><strong>记录完整：</strong>详细记录操作时间、人员、道岔状态等关键信息</li>
+                <li><strong>应急准备：</strong>准备应急处置预案，遇到异常情况立即停止操作并汇报</li>
+            </ul>
+        </div>
+        
+        <div class="content-section">
+            <h2 class="section-title">
+                <span class="icon">🔍</span>
+                常见故障及处理
+            </h2>
+            
+            <div class="highlight-box">
+                <h4>道岔转换困难的原因分析</h4>
+                <p>• <strong>机械卡阻：</strong>道岔内有异物、积雪、结冰等<br>
+                • <strong>润滑不良：</strong>转换装置缺乏润滑或润滑剂失效<br>
+                • <strong>调整不当：</strong>道岔几何尺寸调整不当<br>
+                • <strong>磨耗严重：</strong>道岔部件磨耗超限<br>
+                • <strong>温度影响：</strong>极端温度导致的热胀冷缩</p>
+            </div>
+            
+            <div class="operation-step" data-step="1">
+                <h4>发现异物卡阻</h4>
+                <p><strong>处理方法：</strong>立即停止操作，清除异物后重新尝试转换</p>
+                <p>• 仔细检查道岔各部位<br>
+                • 安全清除异物<br>
+                • 确认清除彻底后继续操作</p>
+            </div>
+            
+            <div class="operation-step" data-step="2">
+                <h4>转换阻力过大</h4>
+                <p><strong>处理方法：</strong>停止强行操作，检查原因，必要时申请维修</p>
+                <p>• 检查润滑状况<br>
+                • 查看几何尺寸<br>
+                • 联系专业维修人员</p>
+            </div>
+        </div>
+        
+        <div class="content-section">
+            <h2 class="section-title">
+                <span class="icon">🚨</span>
+                典型事故案例分析
+            </h2>
+            
+            <div class="case-study">
+                <h4>案例一：强行转换导致道岔损坏</h4>
+                <p><strong>事故经过：</strong>某线路道岔出现故障需要手摇转换，作业人员发现阻力较大但仍强行操作，导致道岔转换装置损坏，影响正常运营。</p>
+                <div class="case-lesson">
+                    <strong>教训总结：</strong><br>
+                    • 严格控制操作力量，不得超过规定标准<br>
+                    • 遇到异常阻力应立即停止并查明原因<br>
+                    • 加强设备日常维护，及时发现潜在问题
+                </div>
+            </div>
+            
+            <div class="case-study">
+                <h4>案例二：未确认到位导致脱轨</h4>
+                <p><strong>事故经过：</strong>手摇道岔操作后未仔细确认尖轨到位情况，存在微小间隙，列车通过时发生轻微脱轨。</p>
+                <div class="case-lesson">
+                    <strong>教训总结：</strong><br>
+                    • 必须目视确认道岔完全到位<br>
+                    • 检查尖轨与基本轨密贴程度<br>
+                    • 建立严格的确认程序和标准
+                </div>
+            </div>
+            
+            <div class="case-study">
+                <h4>案例三：工具遗留导致安全隐患</h4>
+                <p><strong>事故经过：</strong>作业人员完成手摇道岔操作后忘记拆除手摇把，后续列车通过时险些撞击工具。</p>
+                <div class="case-lesson">
+                    <strong>教训总结：</strong><br>
+                    • 建立工具使用和回收检查制度<br>
+                    • 操作完成后必须清点所有工具<br>
+                    • 加强作业人员责任心教育
+                </div>
+            </div>
+        </div>
+        
+        <div class="content-section">
+            <h2 class="section-title">
+                <span class="icon">💡</span>
+                最佳实践建议
+            </h2>
+            
+            <div class="highlight-box">
+                <h4>提升手摇道岔操作安全性的关键措施</h4>
+                <p>• <strong>定期培训：</strong>组织作业人员定期培训和考核，提高操作技能</p>
+                <p>• <strong>设备维护：</strong>加强道岔日常维护，确保转换装置良好</p>
+                <p>• <strong>标准化作业：</strong>制定详细的操作标准和检查清单</p>
+                <p>• <strong>应急演练：</strong>定期组织应急情况下的手摇道岔演练</p>
+                <p>• <strong>技术改进：</strong>采用先进的道岔监测技术，及时发现问题</p>
+                <p>• <strong>经验分享：</strong>建立经验分享机制，总结操作心得</p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 添加交互效果
+        document.addEventListener('DOMContentLoaded', function() {
+            // 为所有卡片添加悬停效果
+            const cards = document.querySelectorAll('.principle-card, .case-study, .highlight-box, .safety-warning');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px)';
+                    this.style.transition = 'all 0.3s ease';
+                });
+                 
+                 card.addEventListener('mouseleave', function() {
+                     this.style.transform = 'translateY(0)';
+                 });
+             });
+            
+            // 为操作步骤添加点击高亮效果
+            const operationSteps = document.querySelectorAll('.operation-step');
+            operationSteps.forEach(step => {
+                step.addEventListener('click', function() {
+                    // 移除其他步骤的高亮
+                    operationSteps.forEach(s => s.style.backgroundColor = '#f8f9fa');
+                    // 高亮当前步骤
+                    this.style.backgroundColor = '#e8f4fd';
+                 });
+             });
+            
+            // 为力量指示器添加动画效果
+            const forceIndicator = document.querySelector('.force-indicator');
+            if (forceIndicator) {
+                forceIndicator.addEventListener('mouseenter', function() {
+                    const forceValue = this.querySelector('.force-value');
+                    forceValue.style.transform = 'scale(1.1)';
+                    forceValue.style.transition = 'transform 0.3s ease';
+                 });
+                 
+                 forceIndicator.addEventListener('mouseleave', function() {
+                     const forceValue = this.querySelector('.force-value');
+                     forceValue.style.transform = 'scale(1)';
+                 });
+             }
+         });
+         
+         // 返回上级页面函数
+         function goBack() {
+             // 检查是否有历史记录
+             if (document.referrer && document.referrer.includes('knowledge-graph.html')) {
+                 window.history.back();
+             } else {
+                 // 如果没有历史记录或不是从知识图谱来的，直接跳转到知识图谱
+                 window.location.href = 'knowledge-graph.html';
+             }
+         }
+    </script>
+</body>
+</html>

@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>城市轨道交通应急处置知识图谱</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .knowledge-map {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .category-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .category-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+        
+        .category-card h3 {
+            color: #4a5568;
+            font-size: 1.4em;
+            margin-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .subcategory {
+            margin: 10px 0;
+            padding: 8px 12px;
+            background: #f7fafc;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            transition: background 0.3s ease;
+        }
+        
+        .subcategory:hover {
+            background: #edf2f7;
+        }
+        
+        .subcategory-title {
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+        
+        .subcategory-desc {
+            font-size: 0.9em;
+            color: #718096;
+        }
+        
+        .signal-equipment {
+            border-left-color: #e53e3e;
+        }
+        
+        .signal-equipment h3 {
+            border-bottom-color: #e53e3e;
+        }
+        
+        .detailed-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .section-title {
+            color: #2d3748;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #e53e3e;
+            padding-bottom: 10px;
+        }
+        
+        .process-flow {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+        
+        .process-step {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .step-number {
+            background: #e53e3e;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-weight: bold;
+        }
+        
+        .case-study {
+            background: #fff5f5;
+            border: 1px solid #fed7d7;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+        
+        .case-title {
+            color: #c53030;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .navigation {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+        
+        .nav-item {
+            display: block;
+            padding: 8px 12px;
+            color: #4a5568;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 5px 0;
+            transition: background 0.3s ease;
+        }
+        
+        .nav-item:hover {
+            background: #edf2f7;
+        }
+        
+        @media (max-width: 768px) {
+            .navigation {
+                position: static;
+                margin-bottom: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="navigation">
+        <a href="#overview" class="nav-item">总览</a>
+        <a href="#equipment" class="nav-item">设备故障</a>
+        <a href="#signal" class="nav-item">信号设备</a>
+        <a href="#passenger" class="nav-item">乘客事务</a>
+        <a href="#environment" class="nav-item">环境类</a>
+        <a href="#automatic" class="nav-item">全自动运行</a>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>城市轨道交通应急处置知识图谱</h1>
+            <p>专业、全面、实用的轨道交通应急处置指导系统</p>
+        </div>
+
+        <div id="overview" class="knowledge-map">
+            <div class="category-card">
+                <h3>设备类故障应急处置</h3>
+                <div class="subcategory">
+                    <div class="subcategory-title">站台门故障</div>
+                    <div class="subcategory-desc">站台门开关异常、夹人、传感器故障等处置</div>
+                </div>
+                <div class="subcategory signal-equipment">
+                    <div class="subcategory-title">信号设备故障</div>
+                    <div class="subcategory-desc">联锁区故障、轨道电路、道岔、ATS故障处置</div>
+                </div>
+                <div class="subcategory">
+                    <div class="subcategory-title">列车故障</div>
+                    <div class="subcategory-desc">牵引故障、制动故障、车门故障等处置</div>
+                </div>
+                <div class="subcategory">
+                    <div class="subcategory-title">大面积停电</div>
+                    <div class="subcategory-desc">供电系统故障、应急电源启动等处置</div>
+                </div>
+            </div>
+
+            <div class="category-card">
+                <h3>乘客事务类应急处置</h3>
+                <div class="subcategory">
+                    <div class="subcategory-title">乘客伤病</div>
+                    <div class="subcategory-desc">突发疾病、外伤、心脏病等医疗急救</div>
+                </div>
+                <div class="subcategory">
+                    <div class="subcategory-title">乘客纠纷</div>
+                    <div class="subcategory-desc">乘客冲突、投诉处理、安全疏导</div>
+                </div>
+                <div class="subcategory">
+                    <div class="subcategory-title">大客流</div>
+                    <div class="subcategory-desc">客流控制、疏散引导、安全管理</div>
+                </div>
+            </div>
+
+            <div class="category-card">
+                <h3>环境类应急处置</h3>
+                <div class="subcategory">
+                    <div class="subcategory-title">火灾事故</div>
+                    <div class="subcategory-desc">火灾报警、人员疏散、消防处置</div>
+                </div>
+                <div class="subcategory">
+                    <div class="subcategory-title">水淹事故</div>
+                    <div class="subcategory-desc">暴雨积水、管道破裂、排水处置</div>
+                </div>
+                <div class="subcategory">
+                    <div class="subcategory-title">恶劣天气</div>
+                    <div class="subcategory-desc">台风、暴雪、雷电等天气应对</div>
+                </div>
+            </div>
+
+            <div class="category-card">
+                <h3>全自动运行线路应急处置</h3>
+                <div class="subcategory">
+                    <div class="subcategory-title">ATO系统故障</div>
+                    <div class="subcategory-desc">自动驾驶系统异常、降级运行</div>
+                </div>
+                <div class="subcategory">
+                    <div class="subcategory-title">无人值守站台</div>
+                    <div class="subcategory-desc">远程监控、应急响应、乘客救援</div>
+                </div>
+                <div class="subcategory">
+                    <div class="subcategory-title">通信系统</div>
+                    <div class="subcategory-desc">车地通信、数据传输、网络故障</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="signal" class="detailed-section">
+            <h2 class="section-title">信号设备故障应急处置详解</h2>
+            
+            <h3 style="color: #e53e3e; margin: 25px 0 15px 0;">一、联锁区故障处置</h3>
+            <div class="process-flow">
+                <h4>处置原则：</h4>
+                <ul style="margin: 10px 0; padding-left: 20px;">
+                    <li>确保行车安全，防止冲突进路</li>
+                    <li>及时通知相关部门，启动应急预案</li>
+                    <li>采用人工办理，确保运营秩序</li>
+                </ul>
+                
+                <h4>处置流程：</h4>
+                <div class="process-step">
+                    <div class="step-number">1</div>
+                    <div>发现联锁设备故障，立即停止自动排列进路</div>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">2</div>
+                    <div>通知行车调度员和信号维修人员</div>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">3</div>
+                    <div>改为人工办理进路，严格执行确认制度</div>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">4</div>
+                    <div>加强现场防护，设置移动停车信号</div>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">5</div>
+                    <div>配合维修人员进行故障排除</div>
+                </div>
+            </div>
+
+            <h3 style="color: #e53e3e; margin: 25px 0 15px 0;">二、轨道电路故障处置</h3>
+            <div class="process-flow">
+                <h4>故障现象识别：</h4>
+                <ul style="margin: 10px 0; padding-left: 20px;">
+                    <li>轨道电路红光带显示异常</li>
+                    <li>列车占用显示不正确</li>
+                    <li>进路无法正常排列</li>
+                </ul>
+                
+                <h4>应急处置：</h4>
+                <div class="process-step">
+                    <div class="step-number">1</div>
+                    <div>确认故障区段，禁止列车进入</div>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">2</div>
+                    <div>使用人工确认列车位置</div>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">3</div>
+                    <div>实施引导接车或发车作业</div>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">4</div>
+                    <div>加强现场防护和确认</div>
+                </div>
+            </div>
+
+            <h3 style="color: #e53e3e; margin: 25px 0 15px 0;">三、道岔故障处置</h3>
+            <div class="process-flow">
+                <h4>手摇道岔操作程序：</h4>
+                <div class="process-step">
+                    <div class="step-number">1</div>
+                    <div><strong>安全确认：</strong>确认道岔区段无列车占用，设置防护</div>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">2</div>
+                    <div><strong>断电操作：</strong>切断道岔电源，防止电动与手动冲突</div>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">3</div>
+                    <div><strong>解锁操作：</strong>使用专用钥匙解除道岔电气锁闭</div>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">4</div>
+                    <div><strong>手摇转换：</strong>使用手摇把缓慢转换道岔至所需位置</div>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">5</div>
+                    <div><strong>位置确认：</strong>目视确认道岔密贴良好，加锁固定</div>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">6</div>
+                    <div><strong>防护设置：</strong>在道岔前方设置移动停车信号</div>
+                </div>
+            </div>
+            
+            <div class="case-study">
+                <div class="case-title">注意事项：</div>
+                <ul style="padding-left: 20px;">
+                    <li>手摇道岔时必须两人作业，一人操作一人监护</li>
+                    <li>转换过程中如遇阻力异常，应立即停止并检查</li>
+                    <li>手摇后必须进行"三确认"：位置确认、锁闭确认、防护确认</li>
+                    <li>恢复电动前必须确认手摇把已取下并妥善保管</li>
+                </ul>
+            </div>
+
+            <h3 style="color: #e53e3e; margin: 25px 0 15px 0;">四、电话闭塞法</h3>
+            <div class="process-flow">
+                <h4>适用条件：</h4>
+                <ul style="margin: 10px 0; padding-left: 20px;">
+                    <li>自动闭塞设备故障</li>
+                    <li>信号设备大面积故障</li>
+                    <li>紧急情况下的临时行车组织</li>
+                </ul>
+                
+                <h4>实施程序：</h4>
+                <div class="process-step">
+                    <div class="step-number">1</div>
+                    <div><strong>启动决定：</strong>行车调度员决定实施电话闭塞法</div>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">2</div>
+                    <div><strong>通知各站：</strong>通知相关车站改为电话闭塞法行车</div>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">3</div>
+                    <div><strong>区间确认：</strong>确认区间内无列车占用</div>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">4</div>
+                    <div><strong>闭塞凭证：</strong>办理书面闭塞凭证（路票）</div>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">5</div>
+                    <div><strong>电话确认：</strong>发车站与接车站电话确认</div>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">6</div>
+                    <div><strong>列车放行：</strong>凭路票放行列车进入区间</div>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">7</div>
+                    <div><strong>到达确认：</strong>列车到达后电话报告，注销路票</div>
+                </div>
+            </div>
+            
+            <div class="case-study">
+                <div class="case-title">电话闭塞法关键要点：</div>
+                <ul style="padding-left: 20px;">
+                    <li><strong>一区间一列车：</strong>严格执行一个区间只能有一列车的原则</li>
+                    <li><strong>双重确认：</strong>电话确认+书面凭证，确保万无一失</li>
+                    <li><strong>限速运行：</strong>列车进入区间后按规定限速运行</li>
+                    <li><strong>通信畅通：</strong>确保车站间通信设备正常</li>
+                    <li><strong>记录完整：</strong>详细记录每次闭塞作业过程</li>
+                </ul>
+            </div>
+
+            <h3 style="color: #e53e3e; margin: 25px 0 15px 0;">五、ATS故障处置</h3>
+            <div class="process-flow">
+                <h4>故障分类：</h4>
+                <ul style="margin: 10px 0; padding-left: 20px;">
+                    <li>中央ATS服务器故障</li>
+                    <li>车站ATS终端故障</li>
+                    <li>通信网络故障</li>
+                </ul>
+                
+                <h4>应急措施：</h4>
+                <div class="process-step">
+                    <div class="step-number">1</div>
+                    <div>切换至备用系统或降级运行模式</div>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">2</div>
+                    <div>改为人工调度指挥，加强电话联系</div>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">3</div>
+                    <div>调整运行图，适当延长行车间隔</div>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">4</div>
+                    <div>加强现场作业人员配置</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="case-study">
+            <div class="case-title">典型事故案例分析</div>
+            <h4>案例一：某地铁线路道岔故障导致晚点</h4>
+            <p><strong>事故经过：</strong>早高峰期间，某站道岔突发故障无法转换，导致列车无法正常进站。</p>
+            <p><strong>处置过程：</strong>值班员立即启动应急预案，实施手摇道岔操作，同时调整运行计划。</p>
+            <p><strong>经验教训：</strong>应急设备检查要到位，人员培训要加强，预案演练要常态化。</p>
+            
+            <h4>案例二：信号系统故障实施电话闭塞</h4>
+            <p><strong>事故经过：</strong>某区间信号设备大面积故障，自动闭塞失效。</p>
+            <p><strong>处置过程：</strong>调度员果断决定实施电话闭塞法，确保了运营安全。</p>
+            <p><strong>经验教训：</strong>电话闭塞法是重要的应急手段，但要严格按程序执行。</p>
+        </div>
+    </div>
+
+    <script>
+        // 平滑滚动导航
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+        
+        // 卡片点击效果
+        document.querySelectorAll('.category-card').forEach(card => {
+            card.addEventListener('click', function() {
+                this.style.transform = 'scale(0.98)';
+                setTimeout(() => {
+                    this.style.transform = 'translateY(-5px)';
+                }, 150);
+            });
+        });
+    </script>
+</body>
+</html>

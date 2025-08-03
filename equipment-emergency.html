@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>项目一：设备故障应急处理</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .nav-back {
+            background: #34495e;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .nav-back:hover {
+            background: #2c3e50;
+            transform: translateY(-2px);
+        }
+        
+        .header {
+            background: rgba(255,255,255,0.95);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 40px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2.8em;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        
+        .header .subtitle {
+            color: #7f8c8d;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+        
+        .lesson-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+        
+        .lesson-card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            border: 2px solid transparent;
+        }
+        
+        .lesson-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            border-color: #3498db;
+        }
+        
+        .lesson-card .icon {
+            font-size: 3em;
+            margin-bottom: 20px;
+            display: block;
+            color: #3498db;
+        }
+        
+        /* 评分系统样式 */
+        .scoring-section {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .scoring-title {
+            font-size: 1.5em;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .scoring-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        
+        .scoring-table th,
+        .scoring-table td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+        
+        .scoring-table th {
+            background: #3498db;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .score-input {
+            width: 80px;
+            padding: 8px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 1em;
+        }
+        
+        .score-input:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        
+        .calculate-btn {
+            background: linear-gradient(45deg, #27ae60, #2ecc71);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+            margin: 20px auto;
+        }
+        
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.3);
+        }
+        
+        .result-display {
+            background: #ecf0f1;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .lesson-card h3 {
+            color: #2c3e50;
+            font-size: 1.4em;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        
+        .lesson-card .description {
+            color: #7f8c8d;
+            font-size: 1em;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        .lesson-card .details {
+            color: #95a5a6;
+            font-size: 0.9em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .lesson-card .duration {
+            background: #3498db;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .header {
+                padding: 25px;
+            }
+            
+            .header h1 {
+                font-size: 2.2em;
+            }
+            
+            .lesson-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="course-main.html" class="nav-back">← 返回课程主页</a>
+        
+        <div class="header">
+            <h1>⚙️ 项目一：设备故障应急处理</h1>
+            <p class="subtitle">Equipment Failure Emergency Response</p>
+        </div>
+        
+        <div class="lesson-grid">
+            <div class="lesson-card" onclick="window.location.href='course-chapter2-lesson1.html'">
+                <span class="icon">🚦</span>
+                <h3>第一节：信号设备故障处理</h3>
+                <p class="description">
+                    学习信号系统故障的识别、分析和处理方法，
+                    掌握联锁、ATS、轨道电路等关键设备的应急处置。
+                </p>
+                <div class="details">
+                    <span>信号系统</span>
+                    <span class="duration">90分钟</span>
+                </div>
+            </div>
+            
+            <div class="lesson-card" onclick="window.location.href='course-chapter2-lesson2.html'">
+                <span class="icon">⚡</span>
+                <h3>第二节：供电设备故障处理</h3>
+                <p class="description">
+                    掌握牵引供电、动力照明等供电系统故障的
+                    应急处理和安全防护措施。
+                </p>
+                <div class="details">
+                    <span>供电系统</span>
+                    <span class="duration">90分钟</span>
+                </div>
+            </div>
+            
+            <div class="lesson-card" onclick="window.location.href='course-chapter2-lesson3.html'">
+                <span class="icon">🚇</span>
+                <h3>第三节：车辆设备故障处理</h3>
+                <p class="description">
+                    学习列车故障的分类、诊断和应急处置，
+                    包括牵引、制动、车门等关键系统。
+                </p>
+                <div class="details">
+                    <span>车辆系统</span>
+                    <span class="duration">90分钟</span>
+                </div>
+            </div>
+            
+            <div class="lesson-card" onclick="window.location.href='course-chapter2-lesson4.html'">
+                <span class="icon">🔧</span>
+                <h3>第四节：综合设备故障演练</h3>
+                <p class="description">
+                    通过综合性故障场景演练，提高多设备故障
+                    同时发生时的应急处置能力和协调配合。
+                </p>
+                <div class="details">
+                    <span>综合演练</span>
+                    <span class="duration">120分钟</span>
+                </div>
+            </div>
+            
+            <!-- 龙哥文件夹内容作为三级页面 -->
+            <div class="lesson-card" onclick="window.location.href='automatic-emergency.html'">
+                <span class="icon">🤖</span>
+                <h3>第五节：全自动运行线路应急处置</h3>
+                <p class="description">
+                    学习全自动运行线路的特殊应急处置方法，
+                    掌握ATO系统故障的处理流程。
+                </p>
+                <div class="details">
+                    <span>自动化系统</span>
+                    <span class="duration">90分钟</span>
+                </div>
+            </div>
+            
+            <div class="lesson-card" onclick="window.location.href='environment-emergency.html'">
+                <span class="icon">🌡️</span>
+                <h3>第六节：环境应急处置</h3>
+                <p class="description">
+                    掌握各种环境变化引起的设备故障应急处理，
+                    包括温度、湿度、通风等环境因素。
+                </p>
+                <div class="details">
+                    <span>环境控制</span>
+                    <span class="duration">75分钟</span>
+                </div>
+            </div>
+            
+            <div class="lesson-card" onclick="window.location.href='equipment-emergency.html'">
+                <span class="icon">⚙️</span>
+                <h3>第七节：设备应急处置</h3>
+                <p class="description">
+                    学习各类机电设备的应急处置方法，
+                    包括电梯、屏蔽门、通风空调等设备。
+                </p>
+                <div class="details">
+                    <span>机电设备</span>
+                    <span class="duration">90分钟</span>
+                </div>
+            </div>
+            
+            <div class="lesson-card" onclick="window.location.href='passenger-emergency.html'">
+                <span class="icon">👥</span>
+                <h3>第八节：乘客应急处置</h3>
+                <p class="description">
+                    掌握乘客相关突发事件的处理方法，
+                    包括乘客伤病、纠纷等事务的应急处置。
+                </p>
+                <div class="details">
+                    <span>客运服务</span>
+                    <span class="duration">75分钟</span>
+                </div>
+            </div>
+            
+            <div class="lesson-card" onclick="window.location.href='signal-emergency.html'">
+                <span class="icon">🚦</span>
+                <h3>第九节：信号应急处置</h3>
+                <p class="description">
+                    深入学习信号系统的应急处置方法，
+                    包括各种信号故障的快速诊断和处理。
+                </p>
+                <div class="details">
+                    <span>信号系统</span>
+                    <span class="duration">90分钟</span>
+                </div>
+            </div>
+            
+            <div class="lesson-card" onclick="window.location.href='train-rescue.html'">
+                <span class="icon">🚇</span>
+                <h3>第十节：列车救援处置</h3>
+                <p class="description">
+                    学习列车故障救援的专业技能，
+                    掌握各种列车救援场景的处置方法。
+                </p>
+                <div class="details">
+                    <span>列车救援</span>
+                    <span class="duration">120分钟</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 评分系统 -->
+        <div class="scoring-section">
+            <div class="scoring-title">📊 项目一：设备故障应急处理评分系统</div>
+            <table class="scoring-table">
+                <thead>
+                    <tr>
+                        <th>评价项目</th>
+                        <th>第一小组</th>
+                        <th>第二小组</th>
+                        <th>第三小组</th>
+                        <th>第四小组</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>故障诊断能力</strong></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>应急响应速度</strong></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>处置方案合理性</strong></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>安全防护措施</strong></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>团队协作能力</strong></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                    </tr>
+                </tbody>
+            </table>
+            <button class="calculate-btn" onclick="calculateScore()">计算总分</button>
+            <div id="result-display" class="result-display" style="display: none;"></div>
+        </div>
+        
+        <!-- 新增七级知识图谱 -->
+        <div class="scoring-section">
+            <div class="scoring-title">🌟 多级可视化知识图谱</div>
+            <div class="lesson-card featured-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; margin: 20px 0;">
+                <span class="icon" style="color: white;">🎯</span>
+                <h3 style="color: white;">地铁应急处置七级知识图谱</h3>
+                <p class="description" style="color: rgba(255,255,255,0.9);">
+                    基于龙哥资料构建的完整七级知识体系，从总体概览到具体案例的全方位展示
+                </p>
+                <div class="features" style="margin: 15px 0;">
+                    <span class="feature-tag" style="background: rgba(255,255,255,0.2); color: white; padding: 5px 10px; border-radius: 15px; margin: 5px; display: inline-block;">🎯 七级分层</span>
+                    <span class="feature-tag" style="background: rgba(255,255,255,0.2); color: white; padding: 5px 10px; border-radius: 15px; margin: 5px; display: inline-block;">🔍 深度钻取</span>
+                    <span class="feature-tag" style="background: rgba(255,255,255,0.2); color: white; padding: 5px 10px; border-radius: 15px; margin: 5px; display: inline-block;">📊 可视化</span>
+                    <span class="feature-tag" style="background: rgba(255,255,255,0.2); color: white; padding: 5px 10px; border-radius: 15px; margin: 5px; display: inline-block;">💡 案例分析</span>
+                </div>
+                <div class="details">
+                    <span style="color: rgba(255,255,255,0.8);">多级知识体系</span>
+                    <a href="multi-level-knowledge-map.html" class="duration" style="background: white; color: #667eea; text-decoration: none; font-weight: bold;">进入图谱</a>
+                </div>
+            </div>
+            
+            <!-- 内嵌网络知识图谱 -->
+            <div class="lesson-card featured-card" style="background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); color: white; border: none; margin: 20px 0; padding: 0; overflow: hidden;">
+                <div style="padding: 30px; background: rgba(0,0,0,0.1);">
+                    <span class="icon" style="color: white;">🌐</span>
+                    <h3 style="color: white;">地铁应急处置网络知识图谱</h3>
+                    <p class="description" style="color: rgba(255,255,255,0.9);">
+                        采用D3.js力导向图技术，以网络图谱形式展示地铁应急处置知识体系，支持交互式探索和动态布局
+                    </p>
+                    <div class="features" style="margin: 15px 0;">
+                        <span class="feature-tag" style="background: rgba(255,255,255,0.2); color: white; padding: 5px 10px; border-radius: 15px; margin: 5px; display: inline-block;">🌐 网络图谱</span>
+                        <span class="feature-tag" style="background: rgba(255,255,255,0.2); color: white; padding: 5px 10px; border-radius: 15px; margin: 5px; display: inline-block;">🔄 交互式</span>
+                        <span class="feature-tag" style="background: rgba(255,255,255,0.2); color: white; padding: 5px 10px; border-radius: 15px; margin: 5px; display: inline-block;">⚡ 力导向布局</span>
+                        <span class="feature-tag" style="background: rgba(255,255,255,0.2); color: white; padding: 5px 10px; border-radius: 15px; margin: 5px; display: inline-block;">📈 动态可视化</span>
+                    </div>
+                </div>
+                
+                <!-- 内嵌的网络知识图谱内容 -->
+                <div id="embedded-network-map" style="background: white; height: 800px; position: relative; overflow: visible; margin: 20px 0;">
+                    <div style="padding: 20px; text-align: center; color: #2c3e50;">
+                        <h2 style="margin-bottom: 20px;">🧠 地铁应急处置网络知识图谱</h2>
+                        <div id="status-text" style="font-size: 1.1em; color: #7f8c8d; margin-bottom: 20px;">正在初始化人脑形状...</div>
+                        <div style="margin-bottom: 20px;">
+                             <button id="replay-btn" onclick="replayAnimation()" style="background: linear-gradient(45deg, #3498db, #2980b9); color: white; border: none; padding: 10px 20px; border-radius: 25px; cursor: pointer; font-size: 1em; margin-right: 10px;">🔄 重播动画</button>
+                             <button onclick="zoomIn()" style="background: linear-gradient(45deg, #27ae60, #2ecc71); color: white; border: none; padding: 10px 20px; border-radius: 25px; cursor: pointer; font-size: 1em; margin-right: 10px;">🔍 放大</button>
+                             <button onclick="zoomOut()" style="background: linear-gradient(45deg, #e74c3c, #c0392b); color: white; border: none; padding: 10px 20px; border-radius: 25px; cursor: pointer; font-size: 1em; margin-right: 10px;">🔎 缩小</button>
+                             <button onclick="resetZoom()" style="background: linear-gradient(45deg, #9b59b6, #8e44ad); color: white; border: none; padding: 10px 20px; border-radius: 25px; cursor: pointer; font-size: 1em; margin-right: 10px;">↻ 重置</button>
+                             <a href="network-knowledge-map.html" target="_blank" style="background: linear-gradient(45deg, #f39c12, #e67e22); color: white; border: none; padding: 10px 20px; border-radius: 25px; cursor: pointer; font-size: 1em; text-decoration: none; display: inline-block;">🌐 完整版图谱</a>
+                         </div>
+                    </div>
+                    
+                    <svg id="embedded-svg" width="100%" height="700"></svg>
+                    
+                    <div id="embedded-tooltip" style="position: absolute; background: rgba(0,0,0,0.8); color: white; padding: 10px; border-radius: 5px; pointer-events: none; opacity: 0; transition: opacity 0.3s; font-size: 14px; max-width: 200px;"></div>
+                    
+                    <div id="embedded-legend" style="position: absolute; top: 20px; right: 20px; background: rgba(255,255,255,0.95); padding: 15px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); font-size: 12px;">
+                        <h4 style="margin: 0 0 10px 0; color: #2c3e50;">图例</h4>
+                        <div style="margin: 5px 0;"><span style="display: inline-block; width: 12px; height: 12px; background: #3498db; border-radius: 50%; margin-right: 8px;"></span>中心节点</div>
+                        <div style="margin: 5px 0;"><span style="display: inline-block; width: 12px; height: 12px; background: #e74c3c; border-radius: 50%; margin-right: 8px;"></span>主要类别</div>
+                        <div style="margin: 5px 0;"><span style="display: inline-block; width: 12px; height: 12px; background: #f39c12; border-radius: 50%; margin-right: 8px;"></span>详细节点</div>
+                        <div style="margin: 5px 0;"><span style="display: inline-block; width: 12px; height: 12px; background: #27ae60; border-radius: 50%; margin-right: 8px;"></span>流程节点</div>
+                        <div style="margin: 5px 0;"><span style="display: inline-block; width: 12px; height: 12px; background: #9b59b6; border-radius: 50%; margin-right: 8px;"></span>操作步骤</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script>
+        function calculateScore() {
+            const inputs = document.querySelectorAll('.score-input');
+            const groups = [[], [], [], []];
+            
+            inputs.forEach((input, index) => {
+                const groupIndex = index % 4;
+                const score = parseFloat(input.value) || 0;
+                groups[groupIndex].push(score);
+            });
+            
+            const groupTotals = groups.map((group, index) => {
+                const total = group.reduce((sum, score) => sum + score, 0);
+                const average = total / group.length;
+                return {
+                    group: index + 1,
+                    total: total,
+                    average: average.toFixed(2)
+                };
+            });
+            
+            let resultHTML = '<h3>评分结果</h3>';
+            groupTotals.forEach(result => {
+                resultHTML += `<p>第${result.group}小组：总分 ${result.total}，平均分 ${result.average}</p>`;
+            });
+            
+            const resultDiv = document.getElementById('result-display');
+            resultDiv.innerHTML = resultHTML;
+            resultDiv.style.display = 'block';
+        }
+        
+        // 网络知识图谱相关变量
+        let embeddedSvg, embeddedSimulation, embeddedNodes, embeddedLinks, embeddedLabels;
+        let embeddedIsAnimating = false;
+        
+        // 知识图谱数据
+        const embeddedKnowledgeData = {
+            nodes: [
+                // 中心节点
+                { id: 'center', name: '地铁应急处置', type: 'center', level: 0 },
+                
+                // 主要类别节点
+                { id: 'signal', name: '信号设备类', type: 'category', level: 1 },
+                { id: 'equipment', name: '设备故障类', type: 'category', level: 1 },
+                { id: 'passenger', name: '乘客事务类', type: 'category', level: 1 },
+                { id: 'environment', name: '环境应急类', type: 'category', level: 1 },
+                { id: 'automatic', name: '全自动运行类', type: 'category', level: 1 },
+                { id: 'train', name: '列车救援类', type: 'category', level: 1 },
+                
+                // 信号设备类详细节点
+                { id: 'signal_fault', name: '信号故障处理', type: 'detail', level: 2, parent: 'signal' },
+                { id: 'switch_manual', name: '道岔手摇', type: 'detail', level: 2, parent: 'signal' },
+                { id: 'phone_block', name: '电话闭塞', type: 'detail', level: 2, parent: 'signal' },
+                { id: 'signal_process1', name: '信号故障诊断', type: 'process', level: 3, parent: 'signal_fault' },
+                { id: 'signal_process2', name: '手摇道岔操作', type: 'process', level: 3, parent: 'switch_manual' },
+                
+                // 设备故障类详细节点
+                { id: 'power_fault', name: '供电故障', type: 'detail', level: 2, parent: 'equipment' },
+                { id: 'door_fault', name: '屏蔽门故障', type: 'detail', level: 2, parent: 'equipment' },
+                { id: 'elevator_fault', name: '电梯故障', type: 'detail', level: 2, parent: 'equipment' },
+                { id: 'equipment_process1', name: '供电恢复流程', type: 'process', level: 3, parent: 'power_fault' },
+                { id: 'equipment_process2', name: '屏蔽门应急处置', type: 'process', level: 3, parent: 'door_fault' },
+                
+                // 乘客事务类详细节点
+                { id: 'passenger_injury', name: '乘客伤病', type: 'detail', level: 2, parent: 'passenger' },
+                { id: 'passenger_dispute', name: '乘客纠纷', type: 'detail', level: 2, parent: 'passenger' },
+                { id: 'passenger_lost', name: '乘客物品遗失', type: 'detail', level: 2, parent: 'passenger' },
+                { id: 'passenger_process1', name: '伤病救护流程', type: 'process', level: 3, parent: 'passenger_injury' },
+                { id: 'passenger_process2', name: '纠纷调解流程', type: 'process', level: 3, parent: 'passenger_dispute' },
+                
+                // 环境应急类详细节点
+                { id: 'fire_emergency', name: '火灾应急', type: 'detail', level: 2, parent: 'environment' },
+                { id: 'flood_emergency', name: '水浸应急', type: 'detail', level: 2, parent: 'environment' },
+                { id: 'air_emergency', name: '空气质量应急', type: 'detail', level: 2, parent: 'environment' },
+                { id: 'environment_process1', name: '火灾疏散流程', type: 'process', level: 3, parent: 'fire_emergency' },
+                { id: 'environment_process2', name: '水浸处置流程', type: 'process', level: 3, parent: 'flood_emergency' },
+                
+                // 全自动运行类详细节点
+                { id: 'automatic_fault', name: 'ATO故障处理', type: 'detail', level: 2, parent: 'automatic' },
+                { id: 'automatic_door', name: '车门应急处置', type: 'detail', level: 2, parent: 'automatic' },
+                { id: 'automatic_process1', name: 'ATO降级操作', type: 'process', level: 3, parent: 'automatic_fault' },
+                { id: 'automatic_process2', name: '车门应急处置', type: 'process', level: 3, parent: 'automatic_door' },
+                
+                // 列车救援类详细节点（大幅扩展）
+                { id: 'train_rescue', name: '列车故障救援', type: 'detail', level: 2, parent: 'train' },
+                { id: 'train_clear', name: '列车清客作业', type: 'detail', level: 2, parent: 'train' },
+                { id: 'train_coupling', name: '列车连挂作业', type: 'detail', level: 2, parent: 'train' },
+                { id: 'train_routing', name: '交路调整作业', type: 'detail', level: 2, parent: 'train' },
+                { id: 'train_breakdown', name: '列车故障类型', type: 'detail', level: 2, parent: 'train' },
+                { id: 'train_emergency', name: '紧急救援程序', type: 'detail', level: 2, parent: 'train' },
+                { id: 'train_maintenance', name: '临时维修作业', type: 'detail', level: 2, parent: 'train' },
+                
+                // 列车故障救援流程节点
+                { id: 'rescue_assessment', name: '故障评估', type: 'process', level: 3, parent: 'train_rescue' },
+                { id: 'rescue_isolation', name: '故障隔离', type: 'process', level: 3, parent: 'train_rescue' },
+                { id: 'rescue_evacuation', name: '人员疏散', type: 'process', level: 3, parent: 'train_rescue' },
+                { id: 'rescue_recovery', name: '故障恢复', type: 'process', level: 3, parent: 'train_rescue' },
+                
+                // 列车清客作业流程节点
+                { id: 'clear_preparation', name: '清客准备', type: 'process', level: 3, parent: 'train_clear' },
+                { id: 'clear_announcement', name: '广播通知', type: 'process', level: 3, parent: 'train_clear' },
+                { id: 'clear_guidance', name: '乘客引导', type: 'process', level: 3, parent: 'train_clear' },
+                { id: 'clear_verification', name: '清客确认', type: 'process', level: 3, parent: 'train_clear' },
+                { id: 'clear_safety', name: '安全防护', type: 'process', level: 3, parent: 'train_clear' },
+                
+                // 列车连挂作业流程节点
+                { id: 'coupling_preparation', name: '连挂准备', type: 'process', level: 3, parent: 'train_coupling' },
+                { id: 'coupling_positioning', name: '列车定位', type: 'process', level: 3, parent: 'train_coupling' },
+                { id: 'coupling_connection', name: '物理连挂', type: 'process', level: 3, parent: 'train_coupling' },
+                { id: 'coupling_testing', name: '连挂测试', type: 'process', level: 3, parent: 'train_coupling' },
+                { id: 'coupling_verification', name: '连挂确认', type: 'process', level: 3, parent: 'train_coupling' },
+                
+                // 交路调整作业流程节点
+                { id: 'routing_analysis', name: '交路分析', type: 'process', level: 3, parent: 'train_routing' },
+                { id: 'routing_planning', name: '调整方案', type: 'process', level: 3, parent: 'train_routing' },
+                { id: 'routing_coordination', name: '协调配合', type: 'process', level: 3, parent: 'train_routing' },
+                { id: 'routing_implementation', name: '方案实施', type: 'process', level: 3, parent: 'train_routing' },
+                { id: 'routing_monitoring', name: '效果监控', type: 'process', level: 3, parent: 'train_routing' },
+                
+                // 列车故障类型详细节点
+                { id: 'breakdown_traction', name: '牵引故障', type: 'process', level: 3, parent: 'train_breakdown' },
+                { id: 'breakdown_brake', name: '制动故障', type: 'process', level: 3, parent: 'train_breakdown' },
+                { id: 'breakdown_door', name: '车门故障', type: 'process', level: 3, parent: 'train_breakdown' },
+                { id: 'breakdown_signal', name: '信号故障', type: 'process', level: 3, parent: 'train_breakdown' },
+                { id: 'breakdown_power', name: '供电故障', type: 'process', level: 3, parent: 'train_breakdown' },
+                { id: 'breakdown_control', name: '控制系统故障', type: 'process', level: 3, parent: 'train_breakdown' },
+                
+                // 紧急救援程序节点
+                { id: 'emergency_response', name: '应急响应', type: 'process', level: 3, parent: 'train_emergency' },
+                { id: 'emergency_communication', name: '通信联络', type: 'process', level: 3, parent: 'train_emergency' },
+                { id: 'emergency_resource', name: '资源调配', type: 'process', level: 3, parent: 'train_emergency' },
+                { id: 'emergency_coordination', name: '现场协调', type: 'process', level: 3, parent: 'train_emergency' },
+                
+                // 临时维修作业节点
+                { id: 'maintenance_diagnosis', name: '故障诊断', type: 'process', level: 3, parent: 'train_maintenance' },
+                { id: 'maintenance_tools', name: '工具准备', type: 'process', level: 3, parent: 'train_maintenance' },
+                { id: 'maintenance_repair', name: '临时修复', type: 'process', level: 3, parent: 'train_maintenance' },
+                { id: 'maintenance_testing', name: '功能测试', type: 'process', level: 3, parent: 'train_maintenance' },
+                
+                // 操作步骤详细节点（第4层）
+                { id: 'step_safety_check', name: '安全检查', type: 'step', level: 4, parent: 'clear_preparation' },
+                { id: 'step_equipment_check', name: '设备检查', type: 'step', level: 4, parent: 'clear_preparation' },
+                { id: 'step_personnel_deploy', name: '人员部署', type: 'step', level: 4, parent: 'clear_preparation' },
+                { id: 'step_route_planning', name: '疏散路线', type: 'step', level: 4, parent: 'clear_guidance' },
+                { id: 'step_crowd_control', name: '人流控制', type: 'step', level: 4, parent: 'clear_guidance' },
+                { id: 'step_special_assistance', name: '特殊帮助', type: 'step', level: 4, parent: 'clear_guidance' },
+                { id: 'step_coupling_check', name: '连挂检查', type: 'step', level: 4, parent: 'coupling_preparation' },
+                { id: 'step_signal_setup', name: '信号设置', type: 'step', level: 4, parent: 'coupling_preparation' },
+                { id: 'step_brake_test', name: '制动测试', type: 'step', level: 4, parent: 'coupling_testing' },
+                { id: 'step_communication_test', name: '通信测试', type: 'step', level: 4, parent: 'coupling_testing' }
+            ],
+            links: []
+        };
+        
+        // 生成连接关系
+        function generateEmbeddedLinks(nodes) {
+            const links = [];
+            nodes.forEach(node => {
+                if (node.parent) {
+                    links.push({
+                        source: node.parent,
+                        target: node.id,
+                        type: 'hierarchy'
+                    });
+                }
+            });
+            return links;
+        }
+        
+        // 颜色映射
+        const embeddedColorMap = {
+            center: '#3498db',
+            category: '#e74c3c',
+            detail: '#f39c12',
+            process: '#27ae60',
+            step: '#9b59b6'
+        };
+        
+        // 状态文本更新函数
+        function updateStatusText(text) {
+            const statusElement = document.getElementById('status-text');
+            if (statusElement) {
+                statusElement.textContent = text;
+            }
+        }
+        
+        // 重播动画函数
+        function replayAnimation() {
+            if (embeddedIsAnimating) return;
+            
+            embeddedIsAnimating = true;
+            updateStatusText('正在重新初始化...');
+            
+            // 停止当前模拟
+            if (embeddedSimulation) {
+                embeddedSimulation.stop();
+            }
+            
+            // 重置节点和连接线的样式
+            embeddedNodes.style('opacity', 0);
+            embeddedLinks.style('opacity', 0);
+            embeddedLabels.style('opacity', 0);
+            
+            // 重新初始化节点位置为大脑形状
+            initializeBrainShape();
+            
+            // 重新启动动画
+            setTimeout(() => {
+                startBrainAnimation();
+            }, 500);
+        }
+        
+        // 缩放相关变量
+        let currentZoom = 1;
+        const minZoom = 0.5;
+        const maxZoom = 3;
+        const zoomStep = 0.2;
+        
+        // 放大函数
+        function zoomIn() {
+            if (currentZoom < maxZoom) {
+                currentZoom += zoomStep;
+                applyZoom();
+            }
+        }
+        
+        // 缩小函数
+        function zoomOut() {
+            if (currentZoom > minZoom) {
+                currentZoom -= zoomStep;
+                applyZoom();
+            }
+        }
+        
+        // 重置缩放
+        function resetZoom() {
+            currentZoom = 1;
+            applyZoom();
+        }
+        
+        // 应用缩放
+        function applyZoom() {
+            const svgElement = document.getElementById('embedded-svg');
+            if (svgElement) {
+                svgElement.style.transform = `scale(${currentZoom})`;
+                svgElement.style.transformOrigin = 'center center';
+            }
+        }
+        
+        // 初始化人脑形状
+        function initializeBrainShape() {
+            const container = document.getElementById('embedded-network-map');
+            const width = container.clientWidth;
+            const height = 700;
+            const centerX = width / 2;
+            const centerY = height / 2;
+            
+            embeddedKnowledgeData.nodes.forEach((node, i) => {
+                const angle = (i / embeddedKnowledgeData.nodes.length) * 2 * Math.PI;
+                const radius = Math.min(width, height) * 0.15 + Math.sin(angle * 3) * 30; // 根据容器大小调整半径
+                
+                node.x = centerX + Math.cos(angle) * radius;
+                node.y = centerY + Math.sin(angle) * radius * 0.8; // 压扁形状
+                node.fx = node.x;
+                node.fy = node.y;
+            });
+        }
+        
+        // 开始大脑动画
+        function startBrainAnimation() {
+            updateStatusText('大脑形状旋转中...');
+            
+            const duration = 2000;
+            const container = document.getElementById('embedded-network-map');
+            const centerX = container.clientWidth / 2;
+            const centerY = 350;
+            
+            embeddedKnowledgeData.nodes.forEach((node, i) => {
+                const startAngle = Math.atan2(node.y - centerY, node.x - centerX);
+                const radius = Math.sqrt((node.x - centerX) ** 2 + (node.y - centerY) ** 2);
+                
+                d3.select(embeddedNodes.nodes()[i])
+                    .transition()
+                    .duration(duration)
+                    .attrTween('transform', function() {
+                        return function(t) {
+                            const angle = startAngle + t * Math.PI * 2;
+                            const x = centerX + Math.cos(angle) * radius;
+                            const y = centerY + Math.sin(angle) * radius;
+                            node.x = x;
+                            node.y = y;
+                            return `translate(${x},${y})`;
+                        };
+                    })
+                    .style('opacity', 1);
+            });
+            
+            setTimeout(() => {
+                startExpansion();
+            }, duration);
+        }
+        
+        // 开始展开动画
+        function startExpansion() {
+            updateStatusText('知识网络展开中...');
+            
+            // 释放固定位置
+            embeddedKnowledgeData.nodes.forEach(node => {
+                node.fx = null;
+                node.fy = null;
+            });
+            
+            // 显示连接线和标签
+            embeddedLinks.transition().duration(1000).style('opacity', 0.6);
+            embeddedLabels.transition().duration(1000).style('opacity', 1);
+            
+            // 启动力导向图模拟
+            embeddedSimulation.alpha(1).restart();
+            
+            setTimeout(() => {
+                embeddedIsAnimating = false;
+                updateStatusText('知识图谱已就绪 - 点击节点查看详情，拖拽节点进行交互');
+            }, 3000);
+        }
+        
+        // 初始化内嵌知识图谱
+        function initEmbeddedKnowledgeMap() {
+            const container = document.getElementById('embedded-network-map');
+            if (!container) return;
+            
+            const width = container.clientWidth;
+            const height = 700;
+            
+            // 生成连接关系
+            embeddedKnowledgeData.links = generateEmbeddedLinks(embeddedKnowledgeData.nodes);
+            
+            // 创建SVG
+            embeddedSvg = d3.select('#embedded-svg')
+                .attr('width', width)
+                .attr('height', height);
+            
+            // 清空之前的内容
+            embeddedSvg.selectAll('*').remove();
+            
+            // 创建力导向图模拟
+            embeddedSimulation = d3.forceSimulation(embeddedKnowledgeData.nodes)
+                .force('link', d3.forceLink(embeddedKnowledgeData.links).id(d => d.id).distance(100))
+                .force('charge', d3.forceManyBody().strength(-300))
+                .force('center', d3.forceCenter(width / 2, height / 2))
+                .force('collision', d3.forceCollide().radius(d => {
+                    const baseRadius = d.type === 'center' ? 25 : d.type === 'category' ? 20 : 15;
+                    return baseRadius + 8;
+                }))
+                .stop();
+            
+            // 创建连接线
+            embeddedLinks = embeddedSvg.append('g')
+                .selectAll('line')
+                .data(embeddedKnowledgeData.links)
+                .enter().append('line')
+                .style('stroke', '#999')
+                .style('stroke-width', 2)
+                .style('opacity', 0);
+            
+            // 创建节点
+            embeddedNodes = embeddedSvg.append('g')
+                .selectAll('circle')
+                .data(embeddedKnowledgeData.nodes)
+                .enter().append('circle')
+                .attr('r', d => {
+                    switch(d.type) {
+                        case 'center': return 25;
+                        case 'category': return 20;
+                        case 'detail': return 16;
+                        case 'process': return 14;
+                        case 'step': return 12;
+                        default: return 10;
+                    }
+                })
+                .style('fill', d => embeddedColorMap[d.type] || '#95a5a6')
+                .style('stroke', '#fff')
+                .style('stroke-width', 2)
+                .style('opacity', 0)
+                .style('cursor', 'pointer')
+                .call(d3.drag()
+                    .on('start', dragstarted)
+                    .on('drag', dragged)
+                    .on('end', dragended))
+                .on('click', function(event, d) {
+                    showTooltip(event, d);
+                })
+                .on('mouseover', function(event, d) {
+                    d3.select(this).style('stroke-width', 4);
+                })
+                .on('mouseout', function(event, d) {
+                    d3.select(this).style('stroke-width', 2);
+                    hideTooltip();
+                });
+            
+            // 创建标签
+            embeddedLabels = embeddedSvg.append('g')
+                .selectAll('text')
+                .data(embeddedKnowledgeData.nodes)
+                .enter().append('text')
+                .text(d => d.name)
+                .style('font-size', d => {
+                    switch(d.type) {
+                        case 'center': return '14px';
+                        case 'category': return '12px';
+                        default: return '10px';
+                    }
+                })
+                .style('text-anchor', 'middle')
+                .style('dominant-baseline', 'central')
+                .style('fill', '#2c3e50')
+                .style('font-weight', 'bold')
+                .style('opacity', 0)
+                .style('pointer-events', 'none');
+            
+            // 初始化人脑形状
+            initializeBrainShape();
+            
+            // 开始动画
+            setTimeout(() => {
+                startBrainAnimation();
+            }, 1000);
+            
+            // 更新位置函数
+            function updatePositions() {
+                embeddedLinks
+                    .attr('x1', d => d.source.x)
+                    .attr('y1', d => d.source.y)
+                    .attr('x2', d => d.target.x)
+                    .attr('y2', d => d.target.y);
+                
+                embeddedNodes
+                    .attr('cx', d => d.x)
+                    .attr('cy', d => d.y);
+                
+                embeddedLabels
+                    .attr('x', d => d.x)
+                    .attr('y', d => d.y);
+            }
+            
+            embeddedSimulation.on('tick', updatePositions);
+        }
+        
+        // 拖拽函数
+        function dragstarted(event, d) {
+            if (!event.active) embeddedSimulation.alphaTarget(0.3).restart();
+            d.fx = d.x;
+            d.fy = d.y;
+        }
+        
+        function dragged(event, d) {
+            d.fx = event.x;
+            d.fy = event.y;
+        }
+        
+        function dragended(event, d) {
+            if (!event.active) embeddedSimulation.alphaTarget(0);
+            d.fx = null;
+            d.fy = null;
+        }
+        
+        // 工具提示函数
+        function showTooltip(event, d) {
+            const tooltip = document.getElementById('embedded-tooltip');
+            tooltip.innerHTML = `
+                <strong>${d.name}</strong><br>
+                类型: ${getTypeText(d.type)}<br>
+                层级: ${d.level}<br>
+                ${d.parent ? `父节点: ${embeddedKnowledgeData.nodes.find(n => n.id === d.parent)?.name || d.parent}` : ''}
+            `;
+            tooltip.style.left = (event.pageX + 10) + 'px';
+            tooltip.style.top = (event.pageY - 10) + 'px';
+            tooltip.style.opacity = '1';
+        }
+        
+        function hideTooltip() {
+            const tooltip = document.getElementById('embedded-tooltip');
+            tooltip.style.opacity = '0';
+        }
+        
+        function getTypeText(type) {
+            const typeMap = {
+                center: '中心节点',
+                category: '主要类别',
+                detail: '详细节点',
+                process: '流程节点',
+                step: '操作步骤'
+            };
+            return typeMap[type] || type;
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.lesson-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(30px)';
+                
+                setTimeout(() => {
+                    card.style.transition = 'all 0.6s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 150);
+            });
+            
+            // 初始化内嵌知识图谱
+            setTimeout(() => {
+                initEmbeddedKnowledgeMap();
+            }, 2000);
+        });
+    </script>
+</body>
+</html>

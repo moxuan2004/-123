@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>列车故障救援详细知识图谱</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            color: #c0392b;
+            font-size: 2.8em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .back-btn {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .rescue-map {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .main-node {
+            background: linear-gradient(45deg, #c0392b, #a93226);
+            color: white;
+            padding: 25px 50px;
+            border-radius: 20px;
+            font-size: 1.8em;
+            font-weight: bold;
+            margin-bottom: 50px;
+            box-shadow: 0 15px 35px rgba(192, 57, 43, 0.4);
+            text-align: center;
+        }
+        
+        .rescue-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+            width: 100%;
+            margin-bottom: 40px;
+        }
+        
+        .rescue-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border-left: 6px solid #e74c3c;
+        }
+        
+        .section-title {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            font-size: 1.4em;
+            font-weight: bold;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        
+        .process-container {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .process-step {
+            display: flex;
+            align-items: flex-start;
+            margin: 15px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            border-left: 4px solid #3498db;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .step-number {
+            background: #3498db;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        
+        .step-content {
+            flex: 1;
+        }
+        
+        .step-title {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .step-detail {
+            color: #555;
+            font-size: 0.9em;
+            line-height: 1.4;
+        }
+        
+        .principles-box {
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+            border: 2px solid #ffc107;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 25px 0;
+        }
+        
+        .principles-box h4 {
+            color: #856404;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+        
+        .attention-box {
+            background: linear-gradient(135deg, #ffe6e6, #ffcccc);
+            border: 2px solid #dc3545;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 25px 0;
+        }
+        
+        .attention-box h4 {
+            color: #721c24;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+        
+        .case-study {
+            background: linear-gradient(135deg, #e8f5e8, #d4edda);
+            border: 2px solid #28a745;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 25px 0;
+        }
+        
+        .case-study h4 {
+            color: #155724;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+        
+        .fault-types {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .fault-type {
+            background: linear-gradient(45deg, #9b59b6, #8e44ad);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(155, 89, 182, 0.3);
+        }
+        
+        .operation-flow {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 30px 0;
+        }
+        
+        .flow-step {
+            background: linear-gradient(45deg, #27ae60, #229954);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 25px;
+            margin: 10px 0;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.3);
+        }
+        
+        .flow-arrow {
+            font-size: 2em;
+            color: #27ae60;
+            margin: 5px 0;
+        }
+        
+        .detailed-procedures {
+            background: #f1f3f4;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 25px 0;
+        }
+        
+        .procedure-item {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid #f39c12;
+        }
+        
+        .procedure-item h5 {
+            color: #d68910;
+            margin-bottom: 10px;
+        }
+        
+        .scoring-section {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .scoring-title {
+            font-size: 1.5em;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .scoring-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        
+        .scoring-table th,
+        .scoring-table td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+        
+        .scoring-table th {
+            background: #c0392b;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .score-input {
+            width: 80px;
+            padding: 8px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 1em;
+        }
+        
+        .score-input:focus {
+            border-color: #c0392b;
+            outline: none;
+        }
+        
+        .calculate-btn {
+            background: linear-gradient(45deg, #c0392b, #a93226);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+            margin: 20px auto;
+        }
+        
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(192, 57, 43, 0.3);
+        }
+        
+        .result-display {
+            background: #ecf0f1;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="course-chapter2.html" class="back-btn">← 返回项目二</a>
+            <h1>🚊 列车故障救援详细知识图谱</h1>
+            <p style="color: #666; font-size: 1.1em; margin-top: 10px;">全面覆盖列车故障救援的各类场景和作业流程</p>
+        </div>
+        
+        <div class="rescue-map">
+            <div class="main-node">列车故障救援应急处置</div>
+            
+            <div class="rescue-grid">
+                <!-- 列车清客 -->
+                <div class="rescue-section">
+                    <div class="section-title">👥 列车清客作业</div>
+                    
+                    <div class="process-container">
+                        <h4>清客流程：</h4>
+                        <div class="process-step">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <div class="step-title">故障确认与报告</div>
+                                <div class="step-detail">确认列车故障性质，评估是否需要清客，立即报告调度中心</div>
+                            </div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <div class="step-title">乘客广播告知</div>
+                                <div class="step-detail">通过车载广播系统告知乘客故障情况，安抚乘客情绪</div>
+                            </div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <div class="step-title">安全疏散准备</div>
+                                <div class="step-detail">检查疏散通道，准备应急照明，确保疏散路径安全</div>
+                            </div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">4</div>
+                            <div class="step-content">
+                                <div class="step-title">有序疏散乘客</div>
+                                <div class="step-detail">按照先老弱病残孕、后一般乘客的原则有序疏散</div>
+                            </div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">5</div>
+                            <div class="step-content">
+                                <div class="step-title">清客确认</div>
+                                <div class="step-detail">逐节车厢检查确认无遗留乘客，关闭车门</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="principles-box">
+                        <h4>🎯 清客原则：</h4>
+                        <ul>
+                            <li><strong>安全第一：</strong>确保乘客疏散过程中的人身安全</li>
+                            <li><strong>有序疏散：</strong>避免恐慌，维持疏散秩序</li>
+                            <li><strong>重点照顾：</strong>优先照顾老弱病残孕等特殊乘客</li>
+                            <li><strong>全面检查：</strong>确保无乘客遗留在车内</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="case-study">
+                        <h4>📋 典型案例：</h4>
+                        <p><strong>案例：</strong>列车空调系统故障，车内温度过高需要清客。</p>
+                        <p><strong>处置：</strong>立即开启车门通风，广播告知乘客，组织有序疏散到站台，调度备用列车接续运营。</p>
+                        <p><strong>要点：</strong>快速决策、及时广播、有序疏散、后续保障。</p>
+                    </div>
+                </div>
+                
+                <!-- 列车连挂 -->
+                <div class="rescue-section">
+                    <div class="section-title">🔗 列车连挂作业</div>
+                    
+                    <div class="process-container">
+                        <h4>连挂流程：</h4>
+                        <div class="process-step">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <div class="step-title">救援列车调度</div>
+                                <div class="step-detail">调度中心安排救援列车，确定连挂方案和作业计划</div>
+                            </div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <div class="step-title">现场安全防护</div>
+                                <div class="step-detail">设置防护信号，确保作业区域安全，人员到位</div>
+                            </div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <div class="step-title">列车对位</div>
+                                <div class="step-detail">救援列车缓慢接近故障列车，精确对位连挂</div>
+                            </div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">4</div>
+                            <div class="step-content">
+                                <div class="step-title">连挂操作</div>
+                                <div class="step-detail">连接车钩、风管、电缆，进行连挂试验</div>
+                            </div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">5</div>
+                            <div class="step-content">
+                                <div class="step-title">系统测试</div>
+                                <div class="step-detail">测试制动、牵引、通信等系统功能正常</div>
+                            </div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">6</div>
+                            <div class="step-content">
+                                <div class="step-title">救援牵引</div>
+                                <div class="step-detail">确认连挂状态良好后，开始救援牵引作业</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="attention-box">
+                        <h4>⚠️ 连挂注意事项：</h4>
+                        <ul>
+                            <li>严格按照连挂作业标准执行</li>
+                            <li>确保救援列车与故障列车制式匹配</li>
+                            <li>连挂前必须确认两车制动缓解</li>
+                            <li>连挂过程中保持低速操作</li>
+                            <li>连挂完成后进行全面功能测试</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- 大小交路调整 -->
+                <div class="rescue-section">
+                    <div class="section-title">🔄 大小交路调整</div>
+                    
+                    <div class="detailed-procedures">
+                        <h4>交路调整策略：</h4>
+                        
+                        <div class="procedure-item">
+                            <h5>大交路调整</h5>
+                            <p>当主要区段发生故障时，调整列车运行至全线范围，延长运行交路，增加运能投入。</p>
+                        </div>
+                        
+                        <div class="procedure-item">
+                            <h5>小交路调整</h5>
+                            <p>当局部区段故障时，缩短列车运行交路，在正常区段内组织折返运行。</p>
+                        </div>
+                        
+                        <div class="procedure-item">
+                            <h5>分段运营</h5>
+                            <p>故障区段隔离后，在故障点两端分别组织独立的运营交路。</p>
+                        </div>
+                        
+                        <div class="procedure-item">
+                            <h5>接驳运输</h5>
+                            <p>组织地面公交或其他交通工具在故障区段提供接驳服务。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="operation-flow">
+                        <div class="flow-step">故障评估</div>
+                        <div class="flow-arrow">↓</div>
+                        <div class="flow-step">交路方案制定</div>
+                        <div class="flow-arrow">↓</div>
+                        <div class="flow-step">列车调度安排</div>
+                        <div class="flow-arrow">↓</div>
+                        <div class="flow-step">运营组织实施</div>
+                        <div class="flow-arrow">↓</div>
+                        <div class="flow-step">效果评估调整</div>
+                    </div>
+                </div>
+                
+                <!-- 故障类别 -->
+                <div class="rescue-section">
+                    <div class="section-title">⚡ 列车故障分类</div>
+                    
+                    <div class="fault-types">
+                        <div class="fault-type">动力系统故障</div>
+                        <div class="fault-type">制动系统故障</div>
+                        <div class="fault-type">车门系统故障</div>
+                        <div class="fault-type">空调系统故障</div>
+                        <div class="fault-type">照明系统故障</div>
+                        <div class="fault-type">广播系统故障</div>
+                        <div class="fault-type">信号系统故障</div>
+                        <div class="fault-type">转向架故障</div>
+                    </div>
+                    
+                    <div class="detailed-procedures">
+                        <h4>故障等级分类：</h4>
+                        
+                        <div class="procedure-item">
+                            <h5>A级故障（严重）</h5>
+                            <p>影响行车安全，需要立即停车处理，如制动失效、转向架故障等。</p>
+                        </div>
+                        
+                        <div class="procedure-item">
+                            <h5>B级故障（较重）</h5>
+                            <p>影响正常运营，需要尽快处理，如车门故障、空调故障等。</p>
+                        </div>
+                        
+                        <div class="procedure-item">
+                            <h5>C级故障（一般）</h5>
+                            <p>不影响基本运行，可延后处理，如照明故障、广播故障等。</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 应急作业类别 -->
+                <div class="rescue-section">
+                    <div class="section-title">🛠️ 应急作业类别</div>
+                    
+                    <div class="process-container">
+                        <h4>主要作业类型：</h4>
+                        
+                        <div class="process-step">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <div class="step-title">现场应急修复</div>
+                                <div class="step-detail">在现场对故障进行临时修复，恢复基本功能</div>
+                            </div>
+                        </div>
+                        
+                        <div class="process-step">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <div class="step-title">救援牵引作业</div>
+                                <div class="step-detail">使用救援列车牵引故障列车至指定地点</div>
+                            </div>
+                        </div>
+                        
+                        <div class="process-step">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <div class="step-title">推进救援作业</div>
+                                <div class="step-detail">在特殊情况下使用推进方式救援故障列车</div>
+                            </div>
+                        </div>
+                        
+                        <div class="process-step">
+                            <div class="step-number">4</div>
+                            <div class="step-content">
+                                <div class="step-title">吊车救援作业</div>
+                                <div class="step-detail">对于严重故障或脱轨列车使用吊车救援</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="case-study">
+                        <h4>📋 综合案例分析：</h4>
+                        <p><strong>事故描述：</strong>列车在区间内发生牵引电机故障，无法继续运行。</p>
+                        <p><strong>救援过程：</strong></p>
+                        <ol>
+                            <li>立即报告调度中心，启动应急预案</li>
+                            <li>组织乘客有序疏散至安全区域</li>
+                            <li>调度救援列车前往现场</li>
+                            <li>进行列车连挂作业</li>
+                            <li>牵引故障列车至最近车站</li>
+                            <li>调整后续列车运行交路</li>
+                        </ol>
+                        <p><strong>经验总结：</strong>快速响应、有序救援、及时调整，最大程度减少对运营的影响。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 评分系统 -->
+        <div class="scoring-section">
+            <div class="scoring-title">📊 列车故障救援应急处置评分系统</div>
+            <table class="scoring-table">
+                <thead>
+                    <tr>
+                        <th>评价项目</th>
+                        <th>第一小组</th>
+                        <th>第二小组</th>
+                        <th>第三小组</th>
+                        <th>第四小组</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>列车清客作业</strong></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>列车连挂作业</strong></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>大小交路调整</strong></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>故障分类识别</strong></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>应急作业执行</strong></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                    </tr>
+                </tbody>
+            </table>
+            <button class="calculate-btn" onclick="calculateScore()">计算总分</button>
+            <div id="result-display" class="result-display" style="display: none;"></div>
+        </div>
+    </div>
+    
+    <script>
+        function calculateScore() {
+            const inputs = document.querySelectorAll('.score-input');
+            const groups = [[], [], [], []];
+            
+            inputs.forEach((input, index) => {
+                const groupIndex = index % 4;
+                const score = parseFloat(input.value) || 0;
+                groups[groupIndex].push(score);
+            });
+            
+            const groupTotals = groups.map((group, index) => {
+                const total = group.reduce((sum, score) => sum + score, 0);
+                const average = total / group.length;
+                return {
+                    group: index + 1,
+                    total: total,
+                    average: average.toFixed(2)
+                };
+            });
+            
+            let resultHTML = '<h3>评分结果</h3>';
+            groupTotals.forEach(result => {
+                resultHTML += `<p>第${result.group}小组：总分 ${result.total}，平均分 ${result.average}</p>`;
+            });
+            
+            const resultDiv = document.getElementById('result-display');
+            resultDiv.innerHTML = resultHTML;
+            resultDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>地铁应急处置七级知识图谱</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+        
+        .container {
+            width: 100vw;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            box-sizing: border-box;
+            backdrop-filter: blur(10px);
+            overflow-y: auto;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 40px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .knowledge-tree {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            min-height: calc(100vh - 100px);
+            position: relative;
+        }
+        
+        /* 添加动态背景粒子效果 */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            animation: float 8s infinite linear;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* 第一级 - 根节点 */
+        .level-1 {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+            padding: 25px 50px;
+            border-radius: 20px;
+            font-size: 1.8em;
+            font-weight: bold;
+            margin-bottom: 50px;
+            box-shadow: 0 15px 35px rgba(231, 76, 60, 0.4);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .level-1:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 45px rgba(231, 76, 60, 0.6);
+        }
+        
+        /* 第二级 - 主要类别 */
+        .level-2-container {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .level-2 {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 180px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(52, 152, 219, 0.3);
+        }
+        
+        .level-2:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(52, 152, 219, 0.5);
+        }
+        
+        /* 第三级到第七级的通用样式 */
+        .level-container {
+            display: none;
+            width: 100%;
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 15px;
+            border-left: 5px solid #3498db;
+        }
+        
+        .level-container.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .level-3, .level-4, .level-5, .level-6, .level-7 {
+            display: inline-block;
+            margin: 10px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .level-3 {
+            background: linear-gradient(45deg, #27ae60, #229954);
+            color: white;
+            font-size: 1.1em;
+        }
+        
+        .level-4 {
+            background: linear-gradient(45deg, #f39c12, #e67e22);
+            color: white;
+            font-size: 1.0em;
+        }
+        
+        .level-5 {
+            background: linear-gradient(45deg, #9b59b6, #8e44ad);
+            color: white;
+            font-size: 0.95em;
+        }
+        
+        .level-6 {
+            background: linear-gradient(45deg, #e67e22, #d35400);
+            color: white;
+            font-size: 0.9em;
+        }
+        
+        .level-7 {
+            background: linear-gradient(45deg, #34495e, #2c3e50);
+            color: white;
+            font-size: 0.85em;
+        }
+        
+        .level-3:hover, .level-4:hover, .level-5:hover, .level-6:hover, .level-7:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .level-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+        }
+        
+        .breadcrumb {
+            background: #ecf0f1;
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+            color: #7f8c8d;
+        }
+        
+        .breadcrumb span {
+            color: #3498db;
+            font-weight: bold;
+        }
+        
+        .detail-content {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            line-height: 1.6;
+        }
+        
+        .process-list {
+            list-style: none;
+            counter-reset: step-counter;
+        }
+        
+        .process-list li {
+            counter-increment: step-counter;
+            margin: 10px 0;
+            padding: 10px 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+            position: relative;
+        }
+        
+        .process-list li::before {
+            content: counter(step-counter);
+            position: absolute;
+            left: -15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #3498db;
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        
+        .back-btn {
+            background: #95a5a6;
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .back-btn:hover {
+            background: #7f8c8d;
+            transform: translateY(-1px);
+        }
+        
+        .connection-line {
+            width: 2px;
+            height: 30px;
+            background: linear-gradient(to bottom, #3498db, transparent);
+            margin: 0 auto;
+        }
+        
+        .knowledge-tree {
+            height: calc(100vh - 120px);
+            overflow-y: auto;
+        }
+        
+        h1 {
+            margin-bottom: 20px;
+            font-size: 2.2em;
+        }
+    </style>
+</head>
+<body>
+    <!-- 动态背景粒子效果 -->
+    <div class="particles" id="particles"></div>
+    
+    <div class="container">
+        <h1>地铁应急处置七级知识图谱</h1>
+        
+        <div class="knowledge-tree">
+            <!-- 第一级：根节点 -->
+            <div class="level-1" onclick="toggleLevel('level2')">
+                地铁应急处置知识体系
+            </div>
+            
+            <div class="connection-line"></div>
+            
+            <!-- 第二级：主要类别 -->
+            <div id="level2" class="level-container">
+                <div class="level-title">应急处置主要类别</div>
+                <div class="level-2-container">
+                    <div class="level-2" onclick="showCategory('equipment')" data-category="设备故障类">设备故障类</div>
+                    <div class="level-2" onclick="showCategory('passenger')" data-category="乘客事务类">乘客事务类</div>
+                    <div class="level-2" onclick="showCategory('environment')" data-category="环境应急类">环境应急类</div>
+                    <div class="level-2" onclick="showCategory('automatic')" data-category="全自动运行类">全自动运行类</div>
+                    <div class="level-2" onclick="showCategory('signal')" data-category="信号设备类">信号设备类</div>
+                    <div class="level-2" onclick="showCategory('train')" data-category="列车救援类">列车救援类</div>
+                </div>
+            </div>
+            
+            <!-- 第三级：具体故障类型 -->
+            <div id="level3" class="level-container">
+                <div class="breadcrumb">当前位置：<span id="current-category"></span></div>
+                <div class="level-title">具体故障类型</div>
+                <button class="back-btn" onclick="backToLevel('level2')">返回上级</button>
+                <div id="level3-content"></div>
+            </div>
+            
+            <!-- 第四级：处置流程 -->
+            <div id="level4" class="level-container">
+                <div class="breadcrumb">当前位置：<span id="current-path-4"></span></div>
+                <div class="level-title">处置流程</div>
+                <button class="back-btn" onclick="backToLevel('level3')">返回上级</button>
+                <div id="level4-content"></div>
+            </div>
+            
+            <!-- 第五级：具体步骤 -->
+            <div id="level5" class="level-container">
+                <div class="breadcrumb">当前位置：<span id="current-path-5"></span></div>
+                <div class="level-title">具体操作步骤</div>
+                <button class="back-btn" onclick="backToLevel('level4')">返回上级</button>
+                <div id="level5-content"></div>
+            </div>
+            
+            <!-- 第六级：注意事项 -->
+            <div id="level6" class="level-container">
+                <div class="breadcrumb">当前位置：<span id="current-path-6"></span></div>
+                <div class="level-title">注意事项与要点</div>
+                <button class="back-btn" onclick="backToLevel('level5')">返回上级</button>
+                <div id="level6-content"></div>
+            </div>
+            
+            <!-- 第七级：案例分析 -->
+            <div id="level7" class="level-container">
+                <div class="breadcrumb">当前位置：<span id="current-path-7"></span></div>
+                <div class="level-title">典型案例分析</div>
+                <button class="back-btn" onclick="backToLevel('level6')">返回上级</button>
+                <div id="level7-content"></div>
+            </div>
+        </div>
+        
+
+    </div>
+    
+    <script>
+        // 知识图谱数据结构
+        const knowledgeData = {
+            equipment: {
+                name: '设备故障类',
+                types: {
+                    '站台门故障': {
+                        processes: {
+                            '紧急处置流程': {
+                                steps: ['确认故障现象', '启动应急预案', '疏散乘客', '联系维修人员', '恢复正常运营'],
+                                notes: ['确保乘客安全', '及时上报调度', '做好记录工作'],
+                                cases: ['某站站台门夹人事件处置', '站台门无法关闭应急处理案例']
+                            },
+                            '维修处置流程': {
+                                steps: ['故障诊断', '制定维修方案', '实施维修作业', '功能测试', '恢复使用'],
+                                notes: ['断电作业', '专业人员操作', '测试完整性'],
+                                cases: ['站台门传感器故障维修', '门体机械故障处理']
+                            }
+                        }
+                    },
+                    '信号设备故障': {
+                        processes: {
+                            '联锁故障处置': {
+                                steps: ['故障确认', '切换备用系统', '人工办理进路', '故障排除', '系统恢复'],
+                                notes: ['确保行车安全', '严格执行程序', '双人确认'],
+                                cases: ['联锁机故障应急处置', '进路无法建立处理']
+                            },
+                            '轨道电路故障': {
+                                steps: ['红光带确认', '派人防护', '故障查找', '临时修复', '正式修复'],
+                                notes: ['人身安全第一', '及时防护', '准确定位'],
+                                cases: ['轨道电路红光带故障', '计轴设备异常处理']
+                            }
+                        }
+                    },
+                    '列车故障': {
+                        processes: {
+                            '车辆故障处置': {
+                                steps: ['故障报告', '初步诊断', '决定处置方案', '实施救援', '恢复运营'],
+                                notes: ['乘客安全优先', '快速决策', '有效沟通'],
+                                cases: ['列车空调故障处置', '车门故障应急处理']
+                            }
+                        }
+                    },
+                    '大面积停电': {
+                        processes: {
+                            '停电应急处置': {
+                                steps: ['确认停电范围', '启动应急照明', '疏散乘客', '联系供电部门', '恢复供电'],
+                                notes: ['保持冷静', '有序疏散', '及时通报'],
+                                cases: ['区域性停电应急处置', '设备房停电处理']
+                            }
+                        }
+                    }
+                }
+            },
+            passenger: {
+                name: '乘客事务类',
+                types: {
+                    '乘客突发疾病': {
+                        processes: {
+                            '急救处置流程': {
+                                steps: ['发现患者', '初步判断', '呼叫120', '现场急救', '配合医护'],
+                                notes: ['不要移动患者', '保持呼吸道通畅', '记录时间'],
+                                cases: ['乘客心脏病发作处置', '乘客晕倒急救案例']
+                            }
+                        }
+                    },
+                    '乘客纠纷处理': {
+                        processes: {
+                            '调解处置流程': {
+                                steps: ['了解情况', '分离当事人', '耐心调解', '寻求解决', '做好记录'],
+                                notes: ['保持中立', '避免激化', '确保安全'],
+                                cases: ['乘客座位纠纷调解', '乘客言语冲突处理']
+                            }
+                        }
+                    },
+                    '大客流疏散': {
+                        processes: {
+                            '疏散组织流程': {
+                                steps: ['客流监控', '预警发布', '限流措施', '疏散引导', '恢复正常'],
+                                notes: ['提前预判', '有序疏散', '防止踩踏'],
+                                cases: ['节假日大客流疏散', '突发事件客流疏散']
+                            }
+                        }
+                    }
+                }
+            },
+            environment: {
+                name: '环境应急类',
+                types: {
+                    '火灾事故': {
+                        processes: {
+                            '火灾应急处置': {
+                                steps: ['发现火情', '报警疏散', '初期扑救', '配合消防', '事后处理'],
+                                notes: ['生命第一', '及时报警', '正确使用灭火器'],
+                                cases: ['车站垃圾桶起火', '电缆沟火灾处置']
+                            }
+                        }
+                    },
+                    '水淹事故': {
+                        processes: {
+                            '防汛应急处置': {
+                                steps: ['水情监测', '预警发布', '设备保护', '人员疏散', '排水作业'],
+                                notes: ['电气安全', '人员安全', '设备保护'],
+                                cases: ['暴雨车站进水', '管道破裂水淹']
+                            }
+                        }
+                    },
+                    '地震应急': {
+                        processes: {
+                            '地震应急处置': {
+                                steps: ['感知地震', '紧急停车', '乘客疏散', '设施检查', '恢复运营'],
+                                notes: ['就近避险', '有序疏散', '全面检查'],
+                                cases: ['轻微地震应急处置', '地震后设备检查']
+                            }
+                        }
+                    }
+                }
+            },
+            automatic: {
+                name: '全自动运行类',
+                types: {
+                    'ATO故障': {
+                        processes: {
+                            'ATO故障处置': {
+                                steps: ['故障检测', '切换人工', '故障诊断', '系统重启', '恢复自动'],
+                                notes: ['确保安全', '及时切换', '准确诊断'],
+                                cases: ['ATO通信中断', 'ATO速度异常']
+                            }
+                        }
+                    },
+                    '车门故障': {
+                        processes: {
+                            '车门应急处置': {
+                                steps: ['故障确认', '人工操作', '乘客疏散', '维修处理', '功能恢复'],
+                                notes: ['乘客安全', '规范操作', '及时处理'],
+                                cases: ['车门无法关闭', '车门夹人处理']
+                            }
+                        }
+                    }
+                }
+            },
+            signal: {
+                name: '信号设备类',
+                types: {
+                    '联锁区故障': {
+                        processes: {
+                            '联锁故障处置': {
+                                steps: ['故障确认', '系统切换', '人工办理', '故障修复', '系统恢复'],
+                                notes: ['安全第一', '程序规范', '双人确认'],
+                                cases: ['联锁机死机', '进路冲突处理']
+                            }
+                        }
+                    },
+                    '道岔故障': {
+                        processes: {
+                            '道岔故障处置': {
+                                steps: ['位置确认', '人工操作', '故障排查', '维修处理', '试验恢复'],
+                                notes: ['确认到位', '防护到位', '操作规范'],
+                                cases: ['道岔卡阻故障', '道岔表示不良']
+                            }
+                        }
+                    }
+                }
+            },
+            train: {
+                name: '列车救援类',
+                types: {
+                    '列车故障救援': {
+                        processes: {
+                            '故障救援流程': {
+                                steps: ['故障报告', '救援决策', '救援实施', '乘客转移', '故障排除'],
+                                notes: ['快速响应', '安全第一', '有效沟通'],
+                                cases: ['列车抛锚救援', '列车连挂作业']
+                            }
+                        }
+                    },
+                    '清客作业': {
+                        processes: {
+                            '清客作业流程': {
+                                steps: ['广播通知', '乘客疏导', '车厢检查', '确认清空', '关闭车门'],
+                                notes: ['耐心解释', '确保安全', '仔细检查'],
+                                cases: ['终点站清客', '故障车清客']
+                            }
+                        }
+                    }
+                }
+            }
+        };
+        
+        let currentPath = [];
+        
+        function toggleLevel(levelId) {
+            const level = document.getElementById(levelId);
+            const allLevels = document.querySelectorAll('.level-container');
+            
+            // 隐藏所有级别
+            allLevels.forEach(l => {
+                if (l.id !== levelId) {
+                    l.classList.remove('active');
+                }
+            });
+            
+            // 显示目标级别
+            level.classList.toggle('active');
+        }
+        
+        function showCategory(category) {
+            currentPath = [category];
+            const categoryData = knowledgeData[category];
+            document.getElementById('current-category').textContent = categoryData.name;
+            
+            let content = '';
+            for (const [type, data] of Object.entries(categoryData.types)) {
+                content += `<div class="level-3" onclick="showProcesses('${category}', '${type}')">${type}</div>`;
+            }
+            
+            document.getElementById('level3-content').innerHTML = content;
+            toggleLevel('level3');
+        }
+        
+        function showProcesses(category, type) {
+            currentPath = [category, type];
+            const typeData = knowledgeData[category].types[type];
+            document.getElementById('current-path-4').textContent = `${knowledgeData[category].name} > ${type}`;
+            
+            let content = '';
+            for (const [process, data] of Object.entries(typeData.processes)) {
+                content += `<div class="level-4" onclick="showSteps('${category}', '${type}', '${process}')">${process}</div>`;
+            }
+            
+            document.getElementById('level4-content').innerHTML = content;
+            toggleLevel('level4');
+        }
+        
+        function showSteps(category, type, process) {
+            currentPath = [category, type, process];
+            const processData = knowledgeData[category].types[type].processes[process];
+            document.getElementById('current-path-5').textContent = `${knowledgeData[category].name} > ${type} > ${process}`;
+            
+            let content = '<div class="detail-content"><ul class="process-list">';
+            processData.steps.forEach(step => {
+                content += `<li onclick="showNotes('${category}', '${type}', '${process}', '${step}')" class="level-5">${step}</li>`;
+            });
+            content += '</ul></div>';
+            
+            document.getElementById('level5-content').innerHTML = content;
+            toggleLevel('level5');
+        }
+        
+        function showNotes(category, type, process, step) {
+            currentPath = [category, type, process, step];
+            const processData = knowledgeData[category].types[type].processes[process];
+            document.getElementById('current-path-6').textContent = `${knowledgeData[category].name} > ${type} > ${process} > ${step}`;
+            
+            let content = '<div class="detail-content">';
+            content += `<h3>操作要点：</h3><ul>`;
+            processData.notes.forEach(note => {
+                content += `<li onclick="showCases('${category}', '${type}', '${process}', '${step}')" class="level-6">${note}</li>`;
+            });
+            content += '</ul></div>';
+            
+            document.getElementById('level6-content').innerHTML = content;
+            toggleLevel('level6');
+        }
+        
+        function showCases(category, type, process, step) {
+            currentPath = [category, type, process, step, 'cases'];
+            const processData = knowledgeData[category].types[type].processes[process];
+            document.getElementById('current-path-7').textContent = `${knowledgeData[category].name} > ${type} > ${process} > ${step} > 案例分析`;
+            
+            let content = '<div class="detail-content">';
+            content += `<h3>典型案例：</h3><ul>`;
+            processData.cases.forEach(caseItem => {
+                content += `<li class="level-7">${caseItem}</li>`;
+            });
+            content += '</ul></div>';
+            
+            document.getElementById('level7-content').innerHTML = content;
+            toggleLevel('level7');
+        }
+        
+        function backToLevel(levelId) {
+            toggleLevel(levelId);
+            currentPath.pop();
+        }
+        
+        // 创建动态背景粒子
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 50;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 8 + 's';
+                particle.style.animationDuration = (Math.random() * 3 + 5) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+        
+        // 键盘快捷键支持
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                // 返回上一级
+                const activeLevels = document.querySelectorAll('.level-container.active');
+                if (activeLevels.length > 0) {
+                    const currentLevel = activeLevels[activeLevels.length - 1];
+                    const levelNumber = parseInt(currentLevel.id.replace('level', ''));
+                    if (levelNumber > 2) {
+                        backToLevel('level' + (levelNumber - 1));
+                    }
+                }
+            }
+        });
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+        });
+        
+        // 添加节点连接线动画
+        function drawConnections() {
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.style.position = 'absolute';
+            svg.style.top = '0';
+            svg.style.left = '0';
+            svg.style.width = '100%';
+            svg.style.height = '100%';
+            svg.style.pointerEvents = 'none';
+            svg.style.zIndex = '1';
+            
+            document.querySelector('.knowledge-tree').appendChild(svg);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>城市轨道交通应急处置知识图谱 - 银河系视图</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: radial-gradient(ellipse at center, #0c1445 0%, #000000 70%);
+            color: #ffffff;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .galaxy-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            perspective: 1000px;
+            cursor: grab;
+            overflow: hidden;
+        }
+
+        .galaxy-container:active {
+            cursor: grabbing;
+        }
+
+        .galaxy {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 1200px;
+            height: 1200px;
+            transform: translate(-50%, -50%) rotateX(15deg) scale(1);
+            animation: galaxyRotate 120s linear infinite;
+            transform-origin: center center;
+        }
+
+        @keyframes galaxyRotate {
+            from { transform: translate(-50%, -50%) rotateX(15deg) rotateZ(0deg); }
+            to { transform: translate(-50%, -50%) rotateX(15deg) rotateZ(360deg); }
+        }
+
+        .spiral-arm {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform-origin: center;
+        }
+
+        .spiral-arm:nth-child(1) {
+            transform: translate(-50%, -50%) rotate(0deg);
+        }
+        .spiral-arm:nth-child(2) {
+            transform: translate(-50%, -50%) rotate(90deg);
+        }
+        .spiral-arm:nth-child(3) {
+            transform: translate(-50%, -50%) rotate(180deg);
+        }
+        .spiral-arm:nth-child(4) {
+            transform: translate(-50%, -50%) rotate(270deg);
+        }
+
+        .knowledge-node {
+            position: absolute;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-weight: bold;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .knowledge-node:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.6);
+            z-index: 100;
+        }
+
+        /* 中心核心节点 */
+        .core-node {
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(circle, #ff6b6b, #ee5a24);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 14px;
+            animation: coreGlow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes coreGlow {
+            from { box-shadow: 0 0 30px #ff6b6b; }
+            to { box-shadow: 0 0 60px #ff6b6b, 0 0 90px #ff6b6b; }
+        }
+
+        /* 主要分类节点 */
+        .category-node {
+            width: 100px;
+            height: 100px;
+            font-size: 12px;
+            animation: categoryPulse 4s ease-in-out infinite;
+        }
+
+        .equipment-category {
+            background: radial-gradient(circle, #4834d4, #686de0);
+            top: 200px;
+            left: 600px;
+        }
+
+        .passenger-category {
+            background: radial-gradient(circle, #00d2d3, #01a3a4);
+            top: 600px;
+            left: 200px;
+        }
+
+        .environment-category {
+            background: radial-gradient(circle, #ff9ff3, #f368e0);
+            top: 600px;
+            left: 1000px;
+        }
+
+        .automatic-category {
+            background: radial-gradient(circle, #feca57, #ff9f43);
+            top: 1000px;
+            left: 600px;
+        }
+
+        @keyframes categoryPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* 子分类节点 */
+        .subcategory-node {
+            width: 80px;
+            height: 80px;
+            font-size: 10px;
+            animation: subcategoryOrbit 8s linear infinite;
+        }
+
+        /* 设备故障子分类 */
+        .platform-door {
+            background: radial-gradient(circle, #5f27cd, #341f97);
+            top: 120px;
+            left: 500px;
+        }
+
+        .signal-equipment {
+            background: radial-gradient(circle, #00d2d3, #01a3a4);
+            top: 120px;
+            left: 700px;
+            animation: signalGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes signalGlow {
+            from { box-shadow: 0 0 20px #00d2d3; }
+            to { box-shadow: 0 0 40px #00d2d3, 0 0 60px #00d2d3; }
+        }
+
+        .train-fault {
+            background: radial-gradient(circle, #ff6348, #e17055);
+            top: 280px;
+            left: 500px;
+        }
+
+        .power-outage {
+            background: radial-gradient(circle, #f0932b, #eb4d4b);
+            top: 280px;
+            left: 700px;
+        }
+
+        /* 信号设备详细节点 */
+        .detail-node {
+            width: 60px;
+            height: 60px;
+            font-size: 8px;
+            animation: detailFloat 6s ease-in-out infinite;
+        }
+
+        @keyframes detailFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .interlocking {
+            background: radial-gradient(circle, #a55eea, #8c7ae6);
+            top: 50px;
+            left: 650px;
+        }
+
+        .track-circuit {
+            background: radial-gradient(circle, #26de81, #20bf6b);
+            top: 50px;
+            left: 750px;
+        }
+
+        .turnout {
+            background: radial-gradient(circle, #fd79a8, #e84393);
+            top: 190px;
+            left: 800px;
+        }
+
+        .ats-fault {
+            background: radial-gradient(circle, #fdcb6e, #e17055);
+            top: 190px;
+            left: 600px;
+        }
+
+        /* 特殊处置方法节点 */
+        .special-node {
+            width: 70px;
+            height: 70px;
+            font-size: 9px;
+            background: radial-gradient(circle, #ff7675, #d63031);
+            animation: specialBlink 3s ease-in-out infinite;
+        }
+
+        @keyframes specialBlink {
+            0%, 50%, 100% { opacity: 1; }
+            25%, 75% { opacity: 0.7; }
+        }
+
+        .phone-block {
+            top: 20px;
+            left: 700px;
+        }
+
+        .manual-turnout {
+            top: 20px;
+            left: 600px;
+        }
+
+        /* 连接线 */
+        .connection-line {
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transform-origin: left center;
+            animation: lineFlow 4s linear infinite;
+        }
+
+        @keyframes lineFlow {
+            0% { opacity: 0; }
+            50% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        /* 星尘效果 */
+        .stardust {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: stardustFloat 10s linear infinite;
+        }
+
+        @keyframes stardustFloat {
+            0% {
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) translateX(100px);
+                opacity: 0;
+            }
+        }
+
+        /* 信息面板 */
+        .info-panel {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 300px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            transform: translateX(320px);
+            transition: transform 0.3s ease;
+        }
+
+        .info-panel.active {
+            transform: translateX(0);
+        }
+
+        .info-panel h3 {
+            color: #4834d4;
+            margin-bottom: 10px;
+        }
+
+        .info-panel p {
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .info-panel .procedures {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+        .info-panel .procedures h4 {
+            color: #ff6b6b;
+            margin-bottom: 5px;
+        }
+
+        .info-panel .procedures ol {
+            padding-left: 20px;
+        }
+
+        .info-panel .procedures li {
+            margin-bottom: 5px;
+            font-size: 12px;
+        }
+
+        /* 控制面板 */
+        .control-panel {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .control-btn {
+            background: linear-gradient(45deg, #4834d4, #686de0);
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(72, 52, 212, 0.4);
+        }
+
+        /* 标题 */
+        .title {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            z-index: 1000;
+        }
+
+        .title h1 {
+            font-size: 24px;
+            background: linear-gradient(45deg, #ff6b6b, #4834d4, #00d2d3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 5px;
+        }
+
+        .title p {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+    </style>
+</head>
+<body>
+    <div class="title">
+        <h1>🌌 城市轨道交通应急处置知识图谱</h1>
+        <p>Galaxy Knowledge Map of Urban Rail Transit Emergency Response</p>
+    </div>
+
+    <div class="galaxy-container">
+        <div class="galaxy">
+            <!-- 中心核心节点 -->
+            <div class="knowledge-node core-node" data-info="core">
+                🚇<br>应急处置<br>知识图谱
+            </div>
+
+            <!-- 主要分类节点 -->
+            <div class="knowledge-node category-node equipment-category" data-info="equipment">
+                ⚙️<br>设备故障类<br>应急处置
+            </div>
+
+            <div class="knowledge-node category-node passenger-category" data-info="passenger">
+                👥<br>乘客事务类<br>应急处置
+            </div>
+
+            <div class="knowledge-node category-node environment-category" data-info="environment">
+                🌪️<br>环境变化类<br>应急处置
+            </div>
+
+            <div class="knowledge-node category-node automatic-category" data-info="automatic">
+                🤖<br>全自动运行<br>应急处置
+            </div>
+
+            <!-- 设备故障子分类 -->
+            <div class="knowledge-node subcategory-node platform-door" data-info="platform-door">
+                🚪<br>站台门<br>故障
+            </div>
+
+            <div class="knowledge-node subcategory-node signal-equipment" data-info="signal-equipment">
+                🚦<br>信号设备<br>故障
+            </div>
+
+            <div class="knowledge-node subcategory-node train-fault" data-info="train-fault">
+                🚊<br>列车<br>故障
+            </div>
+
+            <div class="knowledge-node subcategory-node power-outage" data-info="power-outage">
+                ⚡<br>大面积<br>停电
+            </div>
+
+            <!-- 信号设备详细分类 -->
+            <div class="knowledge-node detail-node interlocking" data-info="interlocking">
+                🔒<br>联锁区<br>故障
+            </div>
+
+            <div class="knowledge-node detail-node track-circuit" data-info="track-circuit">
+                🛤️<br>轨道<br>电路
+            </div>
+
+            <div class="knowledge-node detail-node turnout" data-info="turnout">
+                ↗️<br>道岔<br>故障
+            </div>
+
+            <div class="knowledge-node detail-node ats-fault" data-info="ats-fault">
+                📡<br>ATS<br>故障
+            </div>
+
+            <!-- 特殊处置方法 -->
+            <div class="knowledge-node special-node phone-block" data-info="phone-block">
+                📞<br>电话<br>闭塞法
+            </div>
+
+            <div class="knowledge-node special-node manual-turnout" data-info="manual-turnout">
+                🔧<br>手摇<br>道岔
+            </div>
+
+            <!-- 连接线 -->
+            <div class="connection-line" style="top: 600px; left: 600px; width: 100px; transform: rotate(45deg);"></div>
+            <div class="connection-line" style="top: 300px; left: 600px; width: 150px; transform: rotate(-45deg);"></div>
+            <div class="connection-line" style="top: 600px; left: 300px; width: 300px; transform: rotate(0deg);"></div>
+            <div class="connection-line" style="top: 800px; left: 600px; width: 200px; transform: rotate(90deg);"></div>
+        </div>
+
+        <!-- 星尘效果 -->
+        <div class="stardust" style="left: 10%; animation-delay: 0s;"></div>
+        <div class="stardust" style="left: 20%; animation-delay: 2s;"></div>
+        <div class="stardust" style="left: 30%; animation-delay: 4s;"></div>
+        <div class="stardust" style="left: 40%; animation-delay: 6s;"></div>
+        <div class="stardust" style="left: 50%; animation-delay: 8s;"></div>
+        <div class="stardust" style="left: 60%; animation-delay: 1s;"></div>
+        <div class="stardust" style="left: 70%; animation-delay: 3s;"></div>
+        <div class="stardust" style="left: 80%; animation-delay: 5s;"></div>
+        <div class="stardust" style="left: 90%; animation-delay: 7s;"></div>
+    </div>
+
+    <!-- 信息面板 -->
+    <div class="info-panel" id="infoPanel">
+        <h3 id="infoTitle">选择节点查看详情</h3>
+        <p id="infoDescription">点击知识图谱中的任意节点，查看详细的应急处置信息和操作流程。</p>
+        <div class="procedures" id="infoProcedures" style="display: none;">
+            <h4>应急处置流程</h4>
+            <ol id="proceduresList"></ol>
+        </div>
+    </div>
+
+    <!-- 控制面板 -->
+    <div class="control-panel">
+        <button class="control-btn" onclick="toggleRotation()">暂停/继续旋转</button>
+        <button class="control-btn" onclick="resetView()">重置视图</button>
+        <button class="control-btn" onclick="toggleInfo()">显示/隐藏信息</button>
+        <button class="control-btn" onclick="currentScale = Math.min(3, currentScale * 1.2); updateTransform();">放大 (+)</button>
+        <button class="control-btn" onclick="currentScale = Math.max(0.3, currentScale * 0.8); updateTransform();">缩小 (-)</button>
+    </div>
+
+    <!-- 操作提示 -->
+    <div style="position: fixed; bottom: 80px; left: 20px; background: rgba(0,0,0,0.8); padding: 10px; border-radius: 5px; font-size: 12px; color: white; backdrop-filter: blur(10px);">
+        <div>🖱️ <strong>鼠标操作：</strong></div>
+        <div>• 拖拽：移动视图</div>
+        <div>• 滚轮：缩放</div>
+        <div>• 点击节点：查看详情</div>
+        <div style="margin-top: 8px;">⌨️ <strong>键盘快捷键：</strong></div>
+        <div>• 空格：暂停/继续旋转</div>
+        <div>• R：重置视图</div>
+        <div>• +/-：缩放</div>
+        <div>• 方向键：移动</div>
+    </div>
+
+    <script>
+        // 交互控制变量
+        let isDragging = false;
+        let dragStartX = 0;
+        let dragStartY = 0;
+        let currentX = 0;
+        let currentY = 0;
+        let currentScale = 1;
+        let currentRotationX = 15;
+        let currentRotationY = 0;
+        let rotationStartTime = Date.now();
+        let animationFrame = null;
+
+        // 知识库数据
+        const knowledgeBase = {
+            core: {
+                title: "城市轨道交通应急处置知识图谱",
+                description: "涵盖设备故障、乘客事务、环境变化、全自动运行四大类应急处置的综合知识体系，为轨道交通运营安全提供全面的应急响应指导。",
+                procedures: []
+            },
+            equipment: {
+                title: "设备故障类应急处置",
+                description: "包括站台门故障、信号设备故障、列车故障、大面积停电等设备类故障的应急处置方法和流程。",
+                procedures: [
+                    "立即启动应急预案",
+                    "确认故障类型和影响范围",
+                    "通知相关部门和人员",
+                    "实施应急处置措施",
+                    "监控处置效果",
+                    "恢复正常运营",
+                    "总结分析和改进"
+                ]
+            },
+            "signal-equipment": {
+                title: "信号设备故障应急处置",
+                description: "信号设备是轨道交通安全运行的核心，包括联锁区故障、轨道电路故障、道岔故障、ATS故障等，需要采用电话闭塞法、手摇道岔等特殊处置方法。",
+                procedures: [
+                    "立即停止相关区段列车运行",
+                    "确认信号设备故障类型",
+                    "启动降级运行模式",
+                    "实施电话闭塞法或手摇道岔",
+                    "安排专业人员抢修",
+                    "逐步恢复信号设备功能",
+                    "恢复正常信号显示"
+                ]
+            },
+            "phone-block": {
+                title: "电话闭塞法应急处置",
+                description: "当信号设备发生故障时，采用电话闭塞法确保列车运行安全。通过电话联系确认区间空闲，严格按照闭塞程序执行。",
+                procedures: [
+                    "确认信号设备故障无法修复",
+                    "通知行车调度员启用电话闭塞",
+                    "设置防护信号",
+                    "与前方站联系确认区间空闲",
+                    "向列车司机发布行车凭证",
+                    "列车按规定速度运行",
+                    "到达前方站后解除闭塞",
+                    "记录闭塞全过程"
+                ]
+            },
+            "manual-turnout": {
+                title: "手摇道岔应急处置",
+                description: "当道岔电动操作失效时，采用手摇方式操作道岔，确保列车正常通过或改变运行路径。",
+                procedures: [
+                    "确认道岔电动操作失效",
+                    "申请道岔手摇作业",
+                    "设置防护信号和安全警戒",
+                    "使用专用工具解锁道岔",
+                    "手动操作道岔至所需位置",
+                    "确认道岔密贴良好",
+                    "设置临时固定装置",
+                    "通知行车人员道岔状态",
+                    "安排专业人员抢修"
+                ]
+            },
+            interlocking: {
+                title: "联锁区故障应急处置",
+                description: "联锁设备故障会影响信号显示和道岔操作，需要立即采取应急措施确保行车安全。",
+                procedures: [
+                    "立即停止故障区域列车进入",
+                    "确认联锁故障范围",
+                    "启动非常站控模式",
+                    "人工确认进路安全",
+                    "实施引导接车",
+                    "安排联锁设备抢修",
+                    "逐步恢复自动联锁功能"
+                ]
+            },
+            "track-circuit": {
+                title: "轨道电路故障应急处置",
+                description: "轨道电路故障会导致列车占用检测失效，严重影响行车安全，需要采用人工确认方式。",
+                procedures: [
+                    "确认轨道电路红光带故障",
+                    "停止向故障区段发车",
+                    "人工确认区段是否空闲",
+                    "设置移动闭塞",
+                    "安排维修人员检修",
+                    "测试轨道电路功能",
+                    "恢复自动闭塞"
+                ]
+            },
+            turnout: {
+                title: "道岔故障应急处置",
+                description: "道岔故障包括转换失效、表示缺失、挤岔等，需要根据具体情况采取相应处置措施。",
+                procedures: [
+                    "确认道岔故障类型",
+                    "停止相关进路排列",
+                    "现场检查道岔状态",
+                    "必要时实施手摇道岔",
+                    "设置临时防护",
+                    "安排道岔抢修",
+                    "测试道岔功能",
+                    "恢复正常使用"
+                ]
+            },
+            "ats-fault": {
+                title: "ATS系统故障应急处置",
+                description: "ATS（列车自动监督）系统故障会影响列车运行监控和自动化调度，需要转为人工调度模式。",
+                procedures: [
+                    "确认ATS系统故障范围",
+                    "启动后备调度系统",
+                    "转为人工调度模式",
+                    "加强现场联系",
+                    "重新制定运行计划",
+                    "安排ATS系统抢修",
+                    "逐步恢复自动化功能"
+                ]
+            },
+            passenger: {
+                title: "乘客事务类应急处置",
+                description: "包括大客流、乘客伤病、纠纷冲突、社会安全事件等乘客相关的应急处置。",
+                procedures: [
+                    "快速评估事件性质",
+                    "启动相应应急预案",
+                    "疏散或救助乘客",
+                    "联系相关救援部门",
+                    "维护现场秩序",
+                    "配合调查处理",
+                    "恢复正常运营"
+                ]
+            },
+            environment: {
+                title: "环境变化类应急处置",
+                description: "包括火灾、水灾、地震、恶劣天气等环境因素引起的应急事件处置。",
+                procedures: [
+                    "监测环境变化",
+                    "评估安全风险",
+                    "调整运营计划",
+                    "实施防护措施",
+                    "疏散相关人员",
+                    "配合救援行动",
+                    "恢复运营条件"
+                ]
+            },
+            automatic: {
+                title: "全自动运行应急处置",
+                description: "针对全自动运行线路的特殊应急处置，包括ATO失效、CBTC故障、站台门联动等。",
+                procedures: [
+                    "确认自动化系统状态",
+                    "启动降级运行模式",
+                    "转为人工干预",
+                    "确保乘客安全",
+                    "修复自动化功能",
+                    "测试系统性能",
+                    "恢复全自动运行"
+                ]
+            }
+        };
+
+        let isRotating = true;
+        let infoVisible = false;
+        const galaxy = document.querySelector('.galaxy');
+        const container = document.querySelector('.galaxy-container');
+
+        // 节点点击事件
+        document.querySelectorAll('.knowledge-node').forEach(node => {
+            node.addEventListener('click', function() {
+                const infoKey = this.getAttribute('data-info');
+                const info = knowledgeBase[infoKey];
+                
+                if (info) {
+                    document.getElementById('infoTitle').textContent = info.title;
+                    document.getElementById('infoDescription').textContent = info.description;
+                    
+                    const proceduresList = document.getElementById('proceduresList');
+                    const proceduresDiv = document.getElementById('infoProcedures');
+                    
+                    if (info.procedures && info.procedures.length > 0) {
+                        proceduresList.innerHTML = '';
+                        info.procedures.forEach(procedure => {
+                            const li = document.createElement('li');
+                            li.textContent = procedure;
+                            proceduresList.appendChild(li);
+                        });
+                        proceduresDiv.style.display = 'block';
+                    } else {
+                        proceduresDiv.style.display = 'none';
+                    }
+                    
+                    document.getElementById('infoPanel').classList.add('active');
+                    infoVisible = true;
+                }
+            });
+        });
+
+        // 更新变换
+        function updateTransform() {
+            // 停止CSS动画，使用手动控制
+            galaxy.style.animation = 'none';
+            
+            // 计算当前旋转角度（如果正在自动旋转）
+            let rotationZ = 0;
+            if (isRotating && !isDragging) {
+                const elapsed = (Date.now() - rotationStartTime) / 1000;
+                rotationZ = (elapsed * 3) % 360; // 每120秒转一圈，即每秒3度
+            }
+            
+            // 应用完整变换
+            galaxy.style.transform = `translate(calc(-50% + ${currentX}px), calc(-50% + ${currentY}px)) rotateX(${currentRotationX}deg) rotateY(${currentRotationY}deg) rotateZ(${rotationZ}deg) scale(${currentScale})`;
+        }
+
+        // 动画循环
+        function animate() {
+            if (isRotating) {
+                updateTransform();
+            }
+            animationFrame = requestAnimationFrame(animate);
+        }
+        
+        // 启动动画循环
+        animate();
+        
+        // 鼠标拖拽事件
+        container.addEventListener('mousedown', function(e) {
+            if (e.target.closest('.knowledge-node')) return;
+            if (e.target.closest('.control-panel')) return;
+            if (e.target.closest('.info-panel')) return;
+            
+            isDragging = true;
+            dragStartX = e.clientX - currentX;
+            dragStartY = e.clientY - currentY;
+            container.style.cursor = 'grabbing';
+            e.preventDefault();
+        });
+
+        document.addEventListener('mousemove', function(e) {
+            if (!isDragging) return;
+            currentX = e.clientX - dragStartX;
+            currentY = e.clientY - dragStartY;
+            updateTransform();
+        });
+
+        document.addEventListener('mouseup', function() {
+            if (isDragging) {
+                isDragging = false;
+                container.style.cursor = 'grab';
+            }
+        });
+
+        // 滚轮缩放事件
+        container.addEventListener('wheel', function(e) {
+            e.preventDefault();
+            const delta = e.deltaY > 0 ? 0.9 : 1.1;
+            currentScale = Math.max(0.3, Math.min(3, currentScale * delta));
+            updateTransform();
+        });
+
+        // 触摸事件支持
+        let touchStartDistance = 0;
+        let touchStartScale = 1;
+
+        container.addEventListener('touchstart', function(e) {
+            if (e.touches.length === 2) {
+                const touch1 = e.touches[0];
+                const touch2 = e.touches[1];
+                touchStartDistance = Math.sqrt(
+                    Math.pow(touch2.clientX - touch1.clientX, 2) +
+                    Math.pow(touch2.clientY - touch1.clientY, 2)
+                );
+                touchStartScale = currentScale;
+            } else if (e.touches.length === 1) {
+                isDragging = true;
+                dragStartX = e.touches[0].clientX - currentX;
+                dragStartY = e.touches[0].clientY - currentY;
+            }
+            e.preventDefault();
+        });
+
+        container.addEventListener('touchmove', function(e) {
+            if (e.touches.length === 2) {
+                const touch1 = e.touches[0];
+                const touch2 = e.touches[1];
+                const currentDistance = Math.sqrt(
+                    Math.pow(touch2.clientX - touch1.clientX, 2) +
+                    Math.pow(touch2.clientY - touch1.clientY, 2)
+                );
+                const scale = (currentDistance / touchStartDistance) * touchStartScale;
+                currentScale = Math.max(0.3, Math.min(3, scale));
+                updateTransform();
+            } else if (e.touches.length === 1 && isDragging) {
+                currentX = e.touches[0].clientX - dragStartX;
+                currentY = e.touches[0].clientY - dragStartY;
+                updateTransform();
+            }
+            e.preventDefault();
+        });
+
+        container.addEventListener('touchend', function() {
+            isDragging = false;
+        });
+
+        // 控制函数
+        function toggleRotation() {
+            isRotating = !isRotating;
+            if (isRotating) {
+                rotationStartTime = Date.now();
+            }
+        }
+
+        function resetView() {
+            currentX = 0;
+            currentY = 0;
+            currentScale = 1;
+            currentRotationX = 15;
+            currentRotationY = 0;
+            rotationStartTime = Date.now();
+            updateTransform();
+        }
+
+        function toggleInfo() {
+            const infoPanel = document.getElementById('infoPanel');
+            if (infoVisible) {
+                infoPanel.classList.remove('active');
+                infoVisible = false;
+            } else {
+                infoPanel.classList.add('active');
+                infoVisible = true;
+            }
+        }
+
+        // 点击空白区域隐藏信息面板
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.knowledge-node') && !e.target.closest('.info-panel') && !e.target.closest('.control-panel')) {
+                document.getElementById('infoPanel').classList.remove('active');
+                infoVisible = false;
+            }
+        });
+
+        // 键盘快捷键
+        document.addEventListener('keydown', function(e) {
+            switch(e.key) {
+                case ' ':
+                    e.preventDefault();
+                    toggleRotation();
+                    break;
+                case 'r':
+                case 'R':
+                    resetView();
+                    break;
+                case 'i':
+                case 'I':
+                    toggleInfo();
+                    break;
+                case '=':
+                case '+':
+                    currentScale = Math.min(3, currentScale * 1.1);
+                    updateTransform();
+                    break;
+                case '-':
+                case '_':
+                    currentScale = Math.max(0.3, currentScale * 0.9);
+                    updateTransform();
+                    break;
+                case 'ArrowUp':
+                    currentY += 20;
+                    updateTransform();
+                    break;
+                case 'ArrowDown':
+                    currentY -= 20;
+                    updateTransform();
+                    break;
+                case 'ArrowLeft':
+                    currentX += 20;
+                    updateTransform();
+                    break;
+                case 'ArrowRight':
+                    currentX -= 20;
+                    updateTransform();
+                    break;
+            }
+        });
+
+        // 初始化提示
+        setTimeout(() => {
+            if (!infoVisible) {
+                document.getElementById('infoPanel').classList.add('active');
+                infoVisible = true;
+                setTimeout(() => {
+                    document.getElementById('infoPanel').classList.remove('active');
+                    infoVisible = false;
+                }, 3000);
+            }
+        }, 2000);
+    </script>
+</body>
+</html>

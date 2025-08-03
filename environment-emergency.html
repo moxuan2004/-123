@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>环境应急处置知识图谱</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .back-btn {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .environment-map {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .env-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #27ae60;
+        }
+        
+        .card-title {
+            background: linear-gradient(45deg, #27ae60, #2ecc71);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .temp-card .card-title {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+        }
+        
+        .temp-card {
+            border-left-color: #e74c3c;
+        }
+        
+        .humidity-card .card-title {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+        }
+        
+        .humidity-card {
+            border-left-color: #3498db;
+        }
+        
+        .air-card .card-title {
+            background: linear-gradient(45deg, #9b59b6, #8e44ad);
+        }
+        
+        .air-card {
+            border-left-color: #9b59b6;
+        }
+        
+        .emergency-list {
+            list-style: none;
+        }
+        
+        .emergency-item {
+            background: #f8f9fa;
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #27ae60;
+            transition: all 0.3s ease;
+        }
+        
+        .emergency-item:hover {
+            background: #e8f5e8;
+            transform: translateX(5px);
+        }
+        
+        .emergency-title {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+        
+        .emergency-desc {
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+        
+        .scoring-section {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .scoring-title {
+            font-size: 1.5em;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .scoring-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        
+        .scoring-table th,
+        .scoring-table td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+        
+        .scoring-table th {
+            background: #27ae60;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .score-input {
+            width: 80px;
+            padding: 8px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 1em;
+        }
+        
+        .score-input:focus {
+            border-color: #27ae60;
+            outline: none;
+        }
+        
+        .calculate-btn {
+            background: linear-gradient(45deg, #27ae60, #2ecc71);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+            margin: 20px auto;
+        }
+        
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.3);
+        }
+        
+        .result-display {
+            background: #ecf0f1;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="course-main.html" class="back-btn">← 返回课程主页</a>
+        
+        <div class="header">
+            <h1>🌡️ 环境应急处置知识图谱</h1>
+        </div>
+        
+        <div class="environment-map">
+            <div class="env-card temp-card">
+                <div class="card-title">🌡️ 温度异常应急</div>
+                <ul class="emergency-list">
+                    <li class="emergency-item">
+                        <div class="emergency-title">高温预警处理</div>
+                        <div class="emergency-desc">当环境温度超过安全阈值时的应急降温措施</div>
+                    </li>
+                    <li class="emergency-item">
+                        <div class="emergency-title">低温防护</div>
+                        <div class="emergency-desc">极端低温条件下的设备保护和运行调整</div>
+                    </li>
+                    <li class="emergency-item">
+                        <div class="emergency-title">温控系统故障</div>
+                        <div class="emergency-desc">空调系统故障导致的温度失控应急处理</div>
+                    </li>
+                    <li class="emergency-item">
+                        <div class="emergency-title">设备过热保护</div>
+                        <div class="emergency-desc">关键设备过热时的紧急停机和散热措施</div>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="env-card humidity-card">
+                <div class="card-title">💧 湿度控制应急</div>
+                <ul class="emergency-list">
+                    <li class="emergency-item">
+                        <div class="emergency-title">高湿度处理</div>
+                        <div class="emergency-desc">湿度过高时的除湿和设备防护措施</div>
+                    </li>
+                    <li class="emergency-item">
+                        <div class="emergency-title">凝露防护</div>
+                        <div class="emergency-desc">防止设备凝露造成的短路和故障</div>
+                    </li>
+                    <li class="emergency-item">
+                        <div class="emergency-title">除湿系统故障</div>
+                        <div class="emergency-desc">除湿设备故障时的应急处理方案</div>
+                    </li>
+                    <li class="emergency-item">
+                        <div class="emergency-title">湿度监测异常</div>
+                        <div class="emergency-desc">湿度传感器故障时的人工监测和判断</div>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="env-card air-card">
+                <div class="card-title">💨 通风系统应急</div>
+                <ul class="emergency-list">
+                    <li class="emergency-item">
+                        <div class="emergency-title">通风系统故障</div>
+                        <div class="emergency-desc">主通风系统故障时的备用系统启动</div>
+                    </li>
+                    <li class="emergency-item">
+                        <div class="emergency-title">空气质量异常</div>
+                        <div class="emergency-desc">有害气体检测超标时的应急通风</div>
+                    </li>
+                    <li class="emergency-item">
+                        <div class="emergency-title">排烟系统启动</div>
+                        <div class="emergency-desc">火灾时排烟系统的应急启动程序</div>
+                    </li>
+                    <li class="emergency-item">
+                        <div class="emergency-title">新风系统调节</div>
+                        <div class="emergency-desc">外界空气质量差时的新风系统调节</div>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="env-card">
+                <div class="card-title">⚡ 环境监测应急</div>
+                <ul class="emergency-list">
+                    <li class="emergency-item">
+                        <div class="emergency-title">传感器故障</div>
+                        <div class="emergency-desc">环境监测传感器故障时的应急监测方案</div>
+                    </li>
+                    <li class="emergency-item">
+                        <div class="emergency-title">数据异常处理</div>
+                        <div class="emergency-desc">监测数据异常时的验证和处理程序</div>
+                    </li>
+                    <li class="emergency-item">
+                        <div class="emergency-title">报警系统故障</div>
+                        <div class="emergency-desc">环境报警系统故障时的人工巡检</div>
+                    </li>
+                    <li class="emergency-item">
+                        <div class="emergency-title">应急预案启动</div>
+                        <div class="emergency-desc">环境参数超限时的应急预案执行</div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- 评分系统 -->
+        <div class="scoring-section">
+            <div class="scoring-title">📊 环境应急处置评分系统</div>
+            <table class="scoring-table">
+                <thead>
+                    <tr>
+                        <th>评价项目</th>
+                        <th>第一小组</th>
+                        <th>第二小组</th>
+                        <th>第三小组</th>
+                        <th>第四小组</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>温度异常处理</strong></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>湿度控制能力</strong></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>通风系统应急</strong></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>环境监测处理</strong></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>应急响应速度</strong></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                    </tr>
+                </tbody>
+            </table>
+            <button class="calculate-btn" onclick="calculateScore()">计算总分</button>
+            <div id="result-display" class="result-display" style="display: none;"></div>
+        </div>
+    </div>
+    
+    <script>
+        function calculateScore() {
+            const inputs = document.querySelectorAll('.score-input');
+            const groups = [[], [], [], []];
+            
+            inputs.forEach((input, index) => {
+                const groupIndex = index % 4;
+                const score = parseFloat(input.value) || 0;
+                groups[groupIndex].push(score);
+            });
+            
+            const groupTotals = groups.map((group, index) => {
+                const total = group.reduce((sum, score) => sum + score, 0);
+                const average = total / group.length;
+                return {
+                    group: index + 1,
+                    total: total,
+                    average: average.toFixed(2)
+                };
+            });
+            
+            let resultHTML = '<h3>评分结果</h3>';
+            groupTotals.forEach(result => {
+                resultHTML += `<p>第${result.group}小组：总分 ${result.total}，平均分 ${result.average}</p>`;
+            });
+            
+            const resultDiv = document.getElementById('result-display');
+            resultDiv.innerHTML = resultHTML;
+            resultDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>手摇道岔操作：从手动到AI赋能</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background-color: #1a202c;
+            color: #e2e8f0;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        .container {
+            width: 95%;
+            max-width: 1200px;
+            height: 90vh;
+            max-height: 800px;
+            background-color: #2d3748;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .screen {
+            flex-grow: 1;
+            position: relative;
+            border-bottom: 4px solid #4a5568;
+        }
+        .layer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            padding: 40px;
+            box-sizing: border-box;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.8s ease-in-out, visibility 0.8s;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        .layer.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .layer-title {
+            font-size: 2.5em;
+            color: #a0aec0;
+            margin-bottom: 20px;
+            position: absolute;
+            top: 40px;
+            left: 40px;
+        }
+        .controls {
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #1d2432;
+        }
+        .nav-btn {
+            background-color: #4a5568;
+            color: #e2e8f0;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin: 0 10px;
+        }
+        .nav-btn:hover {
+            background-color: #718096;
+        }
+        .nav-btn:disabled {
+            background-color: #2d3748;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        /* Layer 1: Phenomenon */
+        #layer1 .content {
+            display: flex;
+            align-items: center;
+            gap: 50px;
+        }
+        .signal-light {
+            width: 100px;
+            height: 100px;
+            background-color: #c53030;
+            border-radius: 50%;
+            border: 5px solid #7f1d1d;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .alert-box {
+            background-color: #c53030;
+            padding: 30px;
+            border-radius: 15px;
+            font-size: 2em;
+            font-weight: bold;
+            color: white;
+            border: 3px solid #f56565;
+        }
+
+        /* Layer 2 & 3: Switch SVG */
+        .switch-container {
+            position: relative;
+            width: 80%;
+        }
+        #switch-svg {
+            width: 100%;
+            height: auto;
+        }
+        .point-rail {
+            transition: transform 1s ease-in-out;
+            transform-origin: left center;
+        }
+        .point-rail.switched {
+            transform: rotate(-3.5deg) translateY(-2px);
+        }
+        .safety-bubble {
+            position: absolute;
+            background-color: rgba(26, 32, 44, 0.9);
+            border: 2px solid #a0aec0;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s;
+            pointer-events: none;
+        }
+        #bubble-密贴 { top: 20%; left: 65%; }
+        #bubble-锁闭 { top: 60%; left: 25%; }
+        .key-part:hover + .safety-bubble {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Layer 4: AI */
+        #layer4 .content {
+            display: flex;
+            width: 100%;
+            justify-content: space-around;
+            align-items: flex-start;
+        }
+        .ai-panel {
+            background-color: #4a5568;
+            padding: 20px;
+            border-radius: 15px;
+            width: 45%;
+        }
+        .ai-panel h3 {
+            margin-top: 0;
+            color: #cbd5e0;
+            border-bottom: 2px solid #718096;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .ai-button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2em;
+            background-color: #38a169;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+        .ai-button:hover { background-color: #48bb78; }
+        .progress-item { margin-bottom: 15px; }
+        .progress-item label { display: block; margin-bottom: 5px; }
+        .progress-bar {
+            width: 100%;
+            height: 25px;
+            background-color: #2d3748;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            width: 0;
+            height: 100%;
+            background-color: #4299e1;
+            transition: width 0.5s ease-out;
+            text-align: right;
+            padding-right: 5px;
+            box-sizing: border-box;
+            color: white;
+            font-weight: bold;
+        }
+        #ai-report {
+            background-color: #1d2432;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+        #ai-report p { margin: 5px 0; }
+        #ai-report .pass { color: #68d391; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="screen">
+        <!-- Layer 1: The What -->
+        <div id="layer1" class="layer active">
+            <h2 class="layer-title">第一层：现象 (The What)</h2>
+            <div class="content">
+                <div class="signal-light"></div>
+                <div class="alert-box">XX号道岔无表示</div>
+            </div>
+        </div>
+
+        <!-- Layer 2: The How -->
+        <div id="layer2" class="layer">
+            <h2 class="layer-title">第二层：手动 (The How)</h2>
+            <div class="switch-container">
+                <svg id="switch-svg" viewBox="0 0 400 200">
+                    <!-- 轨道 -->
+                    <path d="M0 80 H400" stroke="#a0aec0" stroke-width="5" />
+                    <path d="M0 120 H400" stroke="#a0aec0" stroke-width="5" />
+                    <!-- 道岔机 -->
+                    <rect x="20" y="130" width="40" height="20" fill="#718096" />
+                    <!-- 尖轨 -->
+                    <path id="point-rail" class="point-rail" d="M50 120 Q 200 115, 400 80" stroke="#a0aec0" stroke-width="5" fill="none"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Layer 3: The Why -->
+        <div id="layer3" class="layer">
+            <h2 class="layer-title">第三层：原理 (The Why)</h2>
+            <div class="switch-container">
+                 <svg viewBox="0 0 400 200">
+                    <path d="M0 80 H400" stroke="#a0aec0" stroke-width="5" />
+                    <path d="M0 120 H400" stroke="#a0aec0" stroke-width="5" />
+                    <rect x="20" y="130" width="40" height="20" fill="#718096" />
+                    <path class="point-rail switched" d="M50 120 Q 200 115, 400 80" stroke="#a0aec0" stroke-width="5" fill="none"/>
+                    <!-- 交互热区 -->
+                    <rect class="key-part" x="350" y="70" width="50" height="20" fill-opacity="0"/>
+                    <div id="bubble-密贴" class="safety-bubble"><b>为何要确认密贴？</b><br>防止车轮走错路径，导致列车脱轨！</div>
+                    <rect class="key-part" x="20" y="130" width="40" height="20" fill-opacity="0"/>
+                    <div id="bubble-锁闭" class="safety-bubble"><b>为何要锁闭？</b><br>防止道岔受震动意外扳动！</div>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Layer 4: The Future -->
+        <div id="layer4" class="layer">
+            <h2 class="layer-title">第四层：智能 (The Future)</h2>
+            <div class="content">
+                <div class="ai-panel">
+                    <h3>AI 智能诊断与监控</h3>
+                    <div id="ai-alert" class="alert-box" style="background-color: #b7791f; border-color: #d69e2e; margin-bottom: 20px; font-size: 1.5em;">
+                        通用故障：XX号道岔无表示
+                    </div>
+                    <button id="ai-diagnose-btn" class="ai-button" style="background-color: #2b6cb0;">启动 AI 诊断</button>
+                    <div id="ai-monitoring" style="display:none;">
+                        <div class="progress-item">
+                            <label>摇转圈数</label>
+                            <div class="progress-bar"><div id="progress-crank" class="progress-fill"></div></div>
+                        </div>
+                        <div class="progress-item">
+                            <label>施加力矩</label>
+                            <div class="progress-bar"><div id="progress-torque" class="progress-fill"></div></div>
+                        </div>
+                        <div class="progress-item">
+                            <label>尖轨密贴度</label>
+                            <div class="progress-bar"><div id="progress-fit" class="progress-fill"></div></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="ai-panel">
+                    <h3>AI 辅助评估</h3>
+                    <p>在AI监控下完成手动操作后，系统将自动生成评估报告。</p>
+                    <div id="ai-report">
+                        <h4>操作合规性报告</h4>
+                        <p>授权确认: <span class="pass">通过 ✔</span></p>
+                        <p>摇转力度: <span class="pass">通过 ✔</span></p>
+                        <p>摇转圈数: <span class="pass">通过 ✔</span></p>
+                        <p>密贴确认: <span class="pass">通过 ✔</span></p>
+                        <p>锁闭复核: <span class="pass">通过 ✔</span></p>
+                        <hr>
+                        <p><b>评估结论: 操作规范，安全合规。</b></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="controls">
+        <button id="prev-btn" class="nav-btn" disabled>上一页</button>
+        <button id="next-btn" class="nav-btn">下一页</button>
+    </div>
+</div>
+
+<script>
+    const layers = document.querySelectorAll('.layer');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    let currentLayer = 0;
+
+    function updateButtons() {
+        prevBtn.disabled = currentLayer === 0;
+        nextBtn.disabled = currentLayer === layers.length - 1;
+    }
+
+    function showLayer(index) {
+        layers.forEach((layer, i) => {
+            layer.classList.toggle('active', i === index);
+        });
+        currentLayer = index;
+        updateButtons();
+        
+        // Trigger animations for specific layers
+        if (index === 1) { // Layer 2
+            setTimeout(() => document.getElementById('point-rail').classList.add('switched'), 500);
+        } else {
+            document.getElementById('point-rail').classList.remove('switched');
+        }
+        
+        if (index === 3) { // Layer 4
+            resetAiPanel();
+        }
+    }
+
+    nextBtn.addEventListener('click', () => {
+        if (currentLayer < layers.length - 1) {
+            showLayer(currentLayer + 1);
+        }
+    });
+
+    prevBtn.addEventListener('click', () => {
+        if (currentLayer > 0) {
+            showLayer(currentLayer - 1);
+        }
+    });
+
+    // AI Panel Logic
+    const diagnoseBtn = document.getElementById('ai-diagnose-btn');
+    const aiAlert = document.getElementById('ai-alert');
+    const aiMonitoring = document.getElementById('ai-monitoring');
+    const aiReport = document.getElementById('ai-report');
+
+    function resetAiPanel() {
+        aiAlert.textContent = '通用故障：XX号道岔无表示';
+        aiAlert.style.backgroundColor = '#b7791f';
+        aiAlert.style.borderColor = '#d69e2e';
+        diagnoseBtn.textContent = '启动 AI 诊断';
+        diagnoseBtn.onclick = diagnose;
+        aiMonitoring.style.display = 'none';
+        aiReport.style.display = 'none';
+        document.getElementById('progress-crank').style.width = '0%';
+        document.getElementById('progress-torque').style.width = '0%';
+        document.getElementById('progress-fit').style.width = '0%';
+    }
+
+    function diagnose() {
+        aiAlert.textContent = 'AI诊断：电机电源故障，建议启动手动预案';
+        aiAlert.style.backgroundColor = '#2b6cb0';
+        aiAlert.style.borderColor = '#4299e1';
+        diagnoseBtn.textContent = '在AI监控下开始手动操作';
+        diagnoseBtn.onclick = startMonitoring;
+    }
+
+    function startMonitoring() {
+        aiMonitoring.style.display = 'block';
+        let crank = 0, torque = 0, fit = 0;
+        
+        const interval = setInterval(() => {
+            crank += 20;
+            torque += 20;
+            document.getElementById('progress-crank').style.width = crank + '%';
+            document.getElementById('progress-crank').textContent = crank + '%';
+            document.getElementById('progress-torque').style.width = torque + '%';
+            document.getElementById('progress-torque').textContent = torque + '%';
+
+            if (crank >= 100) {
+                const fitInterval = setInterval(() => {
+                    fit += 20;
+                    document.getElementById('progress-fit').style.width = fit + '%';
+                    document.getElementById('progress-fit').textContent = fit + '%';
+                    if (fit >= 100) {
+                        clearInterval(fitInterval);
+                        aiReport.style.display = 'block';
+                    }
+                }, 200);
+                clearInterval(interval);
+            }
+        }, 300);
+    }
+
+    showLayer(0);
+</script>
+
+</body>
+</html>

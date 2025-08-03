@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>项目四：全自动运行线路应急处置</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .nav-back {
+            background: #34495e;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .nav-back:hover {
+            background: #2c3e50;
+            transform: translateY(-2px);
+        }
+        
+        .header {
+            background: rgba(255,255,255,0.95);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 40px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2.8em;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        
+        .header .subtitle {
+            color: #7f8c8d;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+        
+        .header .description {
+            color: #34495e;
+            font-size: 1.1em;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.8;
+        }
+        
+        .lesson-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+        
+        .lesson-card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            border: 2px solid transparent;
+        }
+        
+        .lesson-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            border-color: #9b59b6;
+        }
+        
+        .lesson-card .icon {
+            font-size: 3em;
+            margin-bottom: 20px;
+            display: block;
+        }
+        
+        .lesson-card h3 {
+            color: #2c3e50;
+            font-size: 1.4em;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        
+        .lesson-card .description {
+            color: #7f8c8d;
+            font-size: 1em;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        .lesson-card .details {
+            color: #95a5a6;
+            font-size: 0.9em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .lesson-card .duration {
+            background: #9b59b6;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        
+        .special-card {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+            color: white;
+            border: 3px solid #f1c40f;
+        }
+        
+        .special-card h3,
+        .special-card .description {
+            color: white;
+        }
+        
+        .special-card .duration {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+        
+        .special-card:hover {
+            border-color: #f1c40f;
+            box-shadow: 0 20px 40px rgba(241, 196, 15, 0.3);
+        }
+        
+        .objectives-section {
+            background: rgba(255,255,255,0.95);
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .objectives-section h2 {
+            color: #2c3e50;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .objectives-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .objective-item {
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #9b59b6;
+        }
+        
+        .objective-item h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .objective-item p {
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .header {
+                padding: 25px;
+            }
+            
+            .header h1 {
+                font-size: 2.2em;
+            }
+            
+            .lesson-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .lesson-card {
+                padding: 25px;
+            }
+        }
+        
+        /* 课程卡片特定颜色 */
+        .lesson-card:nth-child(1) .icon { color: #e74c3c; }
+        .lesson-card:nth-child(2) .icon { color: #f39c12; }
+        .lesson-card:nth-child(3) .icon { color: #e67e22; }
+        .lesson-card:nth-child(4) .icon { color: #9b59b6; }
+        .lesson-card:nth-child(5) .icon { color: #1abc9c; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="course-main.html" class="nav-back">← 返回课程主页</a>
+        
+        <div class="header">
+            <h1>🤖 项目四：全自动运行线路应急处置</h1>
+            <p class="subtitle">Automatic Operation Line Emergency Response</p>
+            <p class="description">
+                本项目系统介绍全自动运行线路的特点和应急处置方法，
+                掌握无人驾驶系统故障、ATO/ATP系统异常、站台门故障等
+                全自动运行特有的应急处置技能和综合应急处置能力。
+            </p>
+        </div>
+        
+        <div class="objectives-section">
+            <h2>📋 学习目标</h2>
+            <div class="objectives-grid">
+                <div class="objective-item">
+                    <h4>🎯 知识目标</h4>
+                    <p>掌握全自动运行线路的系统特点、故障类型及应急处置原理</p>
+                </div>
+                <div class="objective-item">
+                    <h4>🛠️ 能力目标</h4>
+                    <p>具备全自动运行线路应急处置的组织协调和现场指挥能力</p>
+                </div>
+                <div class="objective-item">
+                    <h4>💡 素质目标</h4>
+                    <p>培养智能化运营安全意识和科学应对复合故障的职业素养</p>
+                </div>
+                <div class="objective-item">
+                    <h4>📊 评价目标</h4>
+                    <p>能够制定完善的全自动运行线路应急预案和处置流程</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="lesson-grid">
+            <div class="lesson-card" onclick="window.location.href='network-knowledge-map.html'">
+                <span class="icon">🕸️</span>
+                <h3>任务一：外物侵限下列车故障救援应急处置</h3>
+                <p class="description">
+                    通过交互式网络知识图谱深入学习地铁应急处置的
+                    核心知识体系，掌握各类应急场景的处置方法和技术要点。
+                </p>
+                <div class="details">
+                    <span>网络知识图谱</span>
+                    <span class="duration">互动学习</span>
+                </div>
+            </div>
+            
+            <div class="lesson-card" onclick="window.location.href='course-chapter4-lesson2.html'">
+                <span class="icon">🔥</span>
+                <h3>任务二：列车区间火灾下站线联动应急处置</h3>
+                <p class="description">
+                    学习列车在区间发生火灾时的站线联动应急处置，
+                    掌握火灾扑救、人员疏散和系统联动控制技术。
+                </p>
+                <div class="details">
+                    <span>火灾扑救·站线联动</span>
+                    <span class="duration">4学时</span>
+                </div>
+            </div>
+            
+            <div class="lesson-card" onclick="window.location.href='knowledge-graph.html'">
+                <span class="icon">🕸️</span>
+                <h3>任务三：信号设备故障综合应急处置</h3>
+                <p class="description">
+                    通过可视化知识图谱深入学习全自动运行线路应急处置的
+                    核心知识体系，重点掌握ATO/ATP/ATS系统故障处理技术。
+                </p>
+                <div class="details">
+                    <span>知识图谱</span>
+                    <span class="duration">互动学习</span>
+                </div>
+            </div>
+            
+            <div class="lesson-card" onclick="window.location.href='course-chapter4-lesson4.html'">
+                <span class="icon">🚑</span>
+                <h3>任务四：多设备故障时乘客突发疾病应急处置</h3>
+                <p class="description">
+                    学习在多设备故障复合情况下，处理乘客突发疾病的
+                    应急处置流程、医疗救援协调和安全疏散程序。
+                </p>
+                <div class="details">
+                    <span>医疗救援·复合故障</span>
+                    <span class="duration">4学时</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 添加页面加载动画
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.lesson-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(30px)';
+                
+                setTimeout(() => {
+                    card.style.transition = 'all 0.6s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 150);
+            });
+        });
+        
+        // 添加卡片点击效果
+        document.querySelectorAll('.lesson-card').forEach(card => {
+            card.addEventListener('click', function() {
+                this.style.transform = 'scale(0.98)';
+                setTimeout(() => {
+                    this.style.transform = 'translateY(-8px)';
+                }, 150);
+            });
+        });
+        
+        // 特殊卡片闪烁效果
+        const specialCard = document.querySelector('.special-card');
+        if (specialCard) {
+            setInterval(() => {
+                specialCard.style.boxShadow = '0 20px 40px rgba(241, 196, 15, 0.5)';
+                setTimeout(() => {
+                    specialCard.style.boxShadow = '0 20px 40px rgba(241, 196, 15, 0.3)';
+                }, 1000);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

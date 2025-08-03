@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>乘客事务类应急处置知识图谱</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .back-btn {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .passenger-map {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .main-node {
+            background: linear-gradient(45deg, #27ae60, #229954);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 15px;
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 25px rgba(39, 174, 96, 0.3);
+        }
+        
+        .emergency-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            width: 100%;
+            margin-bottom: 40px;
+        }
+        
+        .emergency-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #27ae60;
+        }
+        
+        .card-title {
+            background: linear-gradient(45deg, #27ae60, #229954);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .process-flow {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+        
+        .process-step {
+            display: flex;
+            align-items: center;
+            margin: 12px 0;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .step-number {
+            background: #3498db;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-weight: bold;
+        }
+        
+        .emergency-principles {
+            background: #e8f5e8;
+            border: 2px solid #28a745;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .emergency-principles h4 {
+            color: #155724;
+            margin-bottom: 15px;
+        }
+        
+        .attention-box {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .attention-box h4 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+        
+        .case-study {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .case-study h4 {
+            color: #721c24;
+            margin-bottom: 10px;
+        }
+        
+        .response-time {
+            display: flex;
+            justify-content: space-around;
+            background: #e3f2fd;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .time-item {
+            text-align: center;
+        }
+        
+        .time-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #1976d2;
+        }
+        
+        .time-label {
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        .scoring-section {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .scoring-title {
+            font-size: 1.5em;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .scoring-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        
+        .scoring-table th,
+        .scoring-table td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+        
+        .scoring-table th {
+            background: #27ae60;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .score-input {
+            width: 80px;
+            padding: 8px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 1em;
+        }
+        
+        .score-input:focus {
+            border-color: #27ae60;
+            outline: none;
+        }
+        
+        .calculate-btn {
+            background: linear-gradient(45deg, #27ae60, #229954);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+            margin: 20px auto;
+        }
+        
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.3);
+        }
+        
+        .result-display {
+            background: #ecf0f1;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="course-main.html" class="back-btn">← 返回课程主页</a>
+            <h1>👥 乘客事务类应急处置知识图谱</h1>
+        </div>
+        
+        <div class="passenger-map">
+            <div class="main-node">乘客事务类应急处置</div>
+            
+            <div class="emergency-grid">
+                <!-- 乘客突发疾病 -->
+                <div class="emergency-card">
+                    <div class="card-title">🏥 乘客突发疾病处置</div>
+                    
+                    <div class="process-flow">
+                        <h4>处置流程：</h4>
+                        <div class="process-step">
+                            <div class="step-number">1</div>
+                            <div>发现或接报乘客突发疾病</div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">2</div>
+                            <div>立即赶赴现场查看情况</div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">3</div>
+                            <div>初步判断病情严重程度</div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">4</div>
+                            <div>实施现场急救措施</div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">5</div>
+                            <div>联系120急救中心</div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">6</div>
+                            <div>协助医护人员救治</div>
+                        </div>
+                    </div>
+                    
+                    <div class="response-time">
+                        <div class="time-item">
+                            <div class="time-value">3分钟</div>
+                            <div class="time-label">现场响应</div>
+                        </div>
+                        <div class="time-item">
+                            <div class="time-value">5分钟</div>
+                            <div class="time-label">急救实施</div>
+                        </div>
+                        <div class="time-item">
+                            <div class="time-value">15分钟</div>
+                            <div class="time-label">医护到达</div>
+                        </div>
+                    </div>
+                    
+                    <div class="attention-box">
+                        <h4>⚠️ 注意事项：</h4>
+                        <ul>
+                            <li>不要随意移动患者</li>
+                            <li>保持现场通风</li>
+                            <li>记录患者基本信息</li>
+                            <li>安抚其他乘客情绪</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="case-study">
+                        <h4>📋 案例：</h4>
+                        <p>乘客在列车上突发心脏病，工作人员立即实施心肺复苏，并联系120，成功挽救生命。</p>
+                    </div>
+                </div>
+                
+                <!-- 乘客纠纷处理 -->
+                <div class="emergency-card">
+                    <div class="card-title">⚖️ 乘客纠纷处理</div>
+                    
+                    <div class="process-flow">
+                        <h4>处置流程：</h4>
+                        <div class="process-step">
+                            <div class="step-number">1</div>
+                            <div>接到纠纷报告或发现纠纷</div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">2</div>
+                            <div>迅速赶到现场了解情况</div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">3</div>
+                            <div>分离纠纷双方，防止冲突升级</div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">4</div>
+                            <div>耐心听取双方陈述</div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">5</div>
+                            <div>进行调解和劝导</div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">6</div>
+                            <div>必要时联系公安部门</div>
+                        </div>
+                    </div>
+                    
+                    <div class="emergency-principles">
+                        <h4>🎯 处理原则：</h4>
+                        <ul>
+                            <li><strong>快速介入：</strong>及时制止纠纷升级</li>
+                            <li><strong>公正处理：</strong>不偏不倚，客观公正</li>
+                            <li><strong>耐心劝导：</strong>以理服人，化解矛盾</li>
+                            <li><strong>确保安全：</strong>防止影响其他乘客</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="case-study">
+                        <h4>📋 案例：</h4>
+                        <p>两名乘客因座位问题发生争执，工作人员及时介入，通过耐心调解成功化解矛盾。</p>
+                    </div>
+                </div>
+                
+                <!-- 大客流疏散 -->
+                <div class="emergency-card">
+                    <div class="card-title">🌊 大客流疏散</div>
+                    
+                    <div class="process-flow">
+                        <h4>疏散流程：</h4>
+                        <div class="process-step">
+                            <div class="step-number">1</div>
+                            <div>客流密度监测与预警</div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">2</div>
+                            <div>启动大客流应急预案</div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">3</div>
+                            <div>增加工作人员现场引导</div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">4</div>
+                            <div>开放所有出入口通道</div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">5</div>
+                            <div>加密列车运行班次</div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">6</div>
+                            <div>实时广播疏导信息</div>
+                        </div>
+                    </div>
+                    
+                    <div class="attention-box">
+                        <h4>⚠️ 疏散要点：</h4>
+                        <ul>
+                            <li>保持疏散通道畅通</li>
+                            <li>防止踩踏事故发生</li>
+                            <li>重点关注老弱病残孕</li>
+                            <li>及时发布疏导信息</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- 乘客物品遗失 -->
+                <div class="emergency-card">
+                    <div class="card-title">🎒 乘客物品遗失处理</div>
+                    
+                    <div class="process-flow">
+                        <h4>处理流程：</h4>
+                        <div class="process-step">
+                            <div class="step-number">1</div>
+                            <div>接收乘客遗失物品报告</div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">2</div>
+                            <div>详细记录物品信息</div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">3</div>
+                            <div>组织相关区域搜寻</div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">4</div>
+                            <div>查看监控录像协助查找</div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">5</div>
+                            <div>联系失物招领中心</div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">6</div>
+                            <div>及时反馈查找结果</div>
+                        </div>
+                    </div>
+                    
+                    <div class="emergency-principles">
+                        <h4>🎯 处理原则：</h4>
+                        <ul>
+                            <li><strong>及时响应：</strong>第一时间组织查找</li>
+                            <li><strong>详细记录：</strong>准确记录物品特征</li>
+                            <li><strong>全面搜寻：</strong>覆盖可能遗失区域</li>
+                            <li><strong>妥善保管：</strong>找到物品后妥善保存</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- 乘客投诉处理 -->
+                <div class="emergency-card">
+                    <div class="card-title">📞 乘客投诉处理</div>
+                    
+                    <div class="process-flow">
+                        <h4>处理流程：</h4>
+                        <div class="process-step">
+                            <div class="step-number">1</div>
+                            <div>耐心听取乘客投诉</div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">2</div>
+                            <div>详细记录投诉内容</div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">3</div>
+                            <div>核实投诉事实情况</div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">4</div>
+                            <div>制定处理解决方案</div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">5</div>
+                            <div>及时反馈处理结果</div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">6</div>
+                            <div>跟踪处理效果</div>
+                        </div>
+                    </div>
+                    
+                    <div class="response-time">
+                        <div class="time-item">
+                            <div class="time-value">24小时</div>
+                            <div class="time-label">初步回复</div>
+                        </div>
+                        <div class="time-item">
+                            <div class="time-value">7天</div>
+                            <div class="time-label">正式答复</div>
+                        </div>
+                        <div class="time-item">
+                            <div class="time-value">15天</div>
+                            <div class="time-label">处理完结</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 特殊乘客服务 -->
+                <div class="emergency-card">
+                    <div class="card-title">♿ 特殊乘客服务</div>
+                    
+                    <div class="process-flow">
+                        <h4>服务流程：</h4>
+                        <div class="process-step">
+                            <div class="step-number">1</div>
+                            <div>识别特殊乘客需求</div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">2</div>
+                            <div>主动提供帮助服务</div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">3</div>
+                            <div>协助使用无障碍设施</div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">4</div>
+                            <div>提供优先通行服务</div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-number">5</div>
+                            <div>全程跟踪服务质量</div>
+                        </div>
+                    </div>
+                    
+                    <div class="emergency-principles">
+                        <h4>🎯 服务对象：</h4>
+                        <ul>
+                            <li><strong>残疾人士：</strong>轮椅乘客、视障听障人士</li>
+                            <li><strong>老年乘客：</strong>行动不便的老年人</li>
+                            <li><strong>孕妇乘客：</strong>怀孕期间的女性乘客</li>
+                            <li><strong>儿童乘客：</strong>无成人陪伴的儿童</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="emergency-principles">
+                <h4>🎯 乘客事务处理总体原则</h4>
+                <ul>
+                    <li><strong>以人为本：</strong>始终把乘客的生命安全和切身利益放在首位</li>
+                    <li><strong>快速响应：</strong>第一时间响应乘客需求，及时提供帮助</li>
+                    <li><strong>专业服务：</strong>运用专业知识和技能，提供高质量服务</li>
+                    <li><strong>耐心细致：</strong>耐心听取乘客意见，细致处理每一个问题</li>
+                    <li><strong>持续改进：</strong>总结经验教训，不断提升服务水平</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- 评分系统 -->
+        <div class="scoring-section">
+            <div class="scoring-title">📊 乘客事务应急处置评分系统</div>
+            <table class="scoring-table">
+                <thead>
+                    <tr>
+                        <th>评价项目</th>
+                        <th>第一小组</th>
+                        <th>第二小组</th>
+                        <th>第三小组</th>
+                        <th>第四小组</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>突发疾病处置</strong></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>乘客纠纷处理</strong></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>大客流疏散</strong></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>物品遗失处理</strong></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>服务响应速度</strong></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                        <td><input type="number" class="score-input" min="0" max="100" placeholder="分数"></td>
+                    </tr>
+                </tbody>
+            </table>
+            <button class="calculate-btn" onclick="calculateScore()">计算总分</button>
+            <div id="result-display" class="result-display" style="display: none;"></div>
+        </div>
+    </div>
+    
+    <script>
+        function calculateScore() {
+            const inputs = document.querySelectorAll('.score-input');
+            const groups = [[], [], [], []];
+            
+            inputs.forEach((input, index) => {
+                const groupIndex = index % 4;
+                const score = parseFloat(input.value) || 0;
+                groups[groupIndex].push(score);
+            });
+            
+            const groupTotals = groups.map((group, index) => {
+                const total = group.reduce((sum, score) => sum + score, 0);
+                const average = total / group.length;
+                return {
+                    group: index + 1,
+                    total: total,
+                    average: average.toFixed(2)
+                };
+            });
+            
+            let resultHTML = '<h3>评分结果</h3>';
+            groupTotals.forEach(result => {
+                resultHTML += `<p>第${result.group}小组：总分 ${result.total}，平均分 ${result.average}</p>`;
+            });
+            
+            const resultDiv = document.getElementById('result-display');
+            resultDiv.innerHTML = resultHTML;
+            resultDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

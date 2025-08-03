@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>项目三：行车突发事件应急处理</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .nav-back {
+            background: #34495e;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .nav-back:hover {
+            background: #2c3e50;
+            transform: translateY(-2px);
+        }
+        
+        .header {
+            background: rgba(255,255,255,0.95);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 40px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2.8em;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        
+        .header .subtitle {
+            color: #7f8c8d;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+        
+        .lesson-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+        
+        .lesson-card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            border: 2px solid transparent;
+        }
+        
+        .lesson-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            border-color: #f39c12;
+        }
+        
+        .lesson-card .icon {
+            font-size: 3em;
+            margin-bottom: 20px;
+            display: block;
+            color: #f39c12;
+        }
+        
+        .lesson-card h3 {
+            color: #2c3e50;
+            font-size: 1.4em;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        
+        .lesson-card .description {
+            color: #7f8c8d;
+            font-size: 1em;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        .lesson-card .details {
+            color: #95a5a6;
+            font-size: 0.9em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .lesson-card .duration {
+            background: #f39c12;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .header {
+                padding: 25px;
+            }
+            
+            .header h1 {
+                font-size: 2.2em;
+            }
+            
+            .lesson-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="course-main.html" class="nav-back">← 返回课程主页</a>
+        
+        <div class="header">
+            <h1>🚄 项目三：行车突发事件应急处理</h1>
+            <p class="subtitle">Train Operation Emergency Response</p>
+        </div>
+        
+        <div class="lesson-grid">
+            <div class="lesson-card" onclick="window.location.href='course-chapter3-lesson1.html'">
+                <span class="icon">🚨</span>
+                <h3>第一节：列车故障应急处理</h3>
+                <p class="description">
+                    学习列车在运行中发生故障时的应急处理程序，
+                    包括故障诊断、乘客疏散和救援组织。
+                </p>
+                <div class="details">
+                    <span>列车故障</span>
+                    <span class="duration">60分钟</span>
+                </div>
+            </div>
+            
+            <div class="lesson-card" onclick="window.location.href='course-chapter3-lesson2.html'">
+                <span class="icon">🛤️</span>
+                <h3>第二节：道岔故障应急处理</h3>
+                <p class="description">
+                    掌握道岔设备故障的应急处置方法，
+                    包括手摇道岔操作和行车组织调整。
+                </p>
+                <div class="details">
+                    <span>道岔故障</span>
+                    <span class="duration">60分钟</span>
+                </div>
+            </div>
+            
+            <div class="lesson-card" onclick="window.location.href='course-chapter3-lesson3.html'">
+                <span class="icon">🚦</span>
+                <h3>第三节：信号故障应急处理</h3>
+                <p class="description">
+                    学习信号系统故障时的应急行车组织，
+                    包括电话闭塞法和人工指挥行车。
+                </p>
+                <div class="details">
+                    <span>信号故障</span>
+                    <span class="duration">60分钟</span>
+                </div>
+            </div>
+            
+            <div class="lesson-card" onclick="window.location.href='course-chapter3-lesson4.html'">
+                <span class="icon">⚡</span>
+                <h3>第四节：停电事故应急处理</h3>
+                <p class="description">
+                    掌握大面积停电时的应急处置程序，
+                    确保乘客安全和设备保护。
+                </p>
+                <div class="details">
+                    <span>停电事故</span>
+                    <span class="duration">60分钟</span>
+                </div>
+            </div>
+            
+            <div class="lesson-card" onclick="window.location.href='course-chapter3-lesson5.html'">
+                <span class="icon">🚇</span>
+                <h3>第五节：列车脱轨应急处理</h3>
+                <p class="description">
+                    学习列车脱轨事故的应急响应程序，
+                    包括现场处置和救援组织。
+                </p>
+                <div class="details">
+                    <span>脱轨事故</span>
+                    <span class="duration">60分钟</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.lesson-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(30px)';
+                
+                setTimeout(() => {
+                    card.style.transition = 'all 0.6s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 150);
+            });
+        });
+    </script>
+</body>
+</html>

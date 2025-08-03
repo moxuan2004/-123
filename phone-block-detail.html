@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电话闭塞法详细分析 - 城市轨道交通应急处置</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: rgba(255,255,255,0.95);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header .subtitle {
+            color: #7f8c8d;
+            font-size: 1.2em;
+        }
+        
+        .nav-back {
+            background: #3498db;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-back:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        .content-section {
+            background: rgba(255,255,255,0.95);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .section-title {
+            color: #2c3e50;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #3498db;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title .icon {
+            margin-right: 15px;
+            font-size: 1.2em;
+        }
+        
+        .principle-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .principle-card {
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .principle-card h4 {
+            font-size: 1.3em;
+            margin-bottom: 10px;
+        }
+        
+        .flow-step {
+            background: #f8f9fa;
+            border-left: 4px solid #3498db;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 0 10px 10px 0;
+            position: relative;
+        }
+        
+        .flow-step::before {
+            content: attr(data-step);
+            position: absolute;
+            left: -15px;
+            top: 15px;
+            background: #3498db;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .flow-step h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+        
+        .attention-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .attention-list li {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            position: relative;
+            padding-left: 50px;
+        }
+        
+        .attention-list li::before {
+            content: "⚠️";
+            position: absolute;
+            left: 15px;
+            top: 15px;
+            font-size: 1.2em;
+        }
+        
+        .case-study {
+            background: linear-gradient(135deg, #ff7675 0%, #d63031 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .case-study h4 {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+        }
+        
+        .case-lesson {
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        
+        .speed-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .speed-table th,
+        .speed-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .speed-table th {
+            background: #3498db;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .speed-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .highlight-box {
+            background: linear-gradient(135deg, #00b894 0%, #00a085 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .highlight-box h4 {
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .requirements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .requirement-item {
+            background: #e8f4fd;
+            border: 2px solid #3498db;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .requirement-item strong {
+            color: #2c3e50;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .principle-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .content-section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="nav-back" onclick="goBack()">← 返回上级</button>
+        
+        <div class="header">
+            <h1>📞 电话闭塞法详细分析</h1>
+            <p class="subtitle">城市轨道交通信号设备故障应急处置核心技术</p>
+        </div>
+        
+        <div class="content-section">
+            <h2 class="section-title">
+                <span class="icon">🎯</span>
+                基本原则与核心理念
+            </h2>
+            <div class="principle-grid">
+                <div class="principle-card">
+                    <h4>一区间一列车原则</h4>
+                    <p>确保任何时刻区间内只有一列列车运行，这是电话闭塞法的根本安全保障。通过严格的列车定位和调度控制，避免列车追尾和正面冲突。</p>
+                </div>
+                <div class="principle-card">
+                    <h4>双重确认原则</h4>
+                    <p>采用电话确认加书面路票的双重保障机制，确保信息传递的准确性和可追溯性，防止因通信误解导致的安全事故。</p>
+                </div>
+                <div class="principle-card">
+                    <h4>严格记录原则</h4>
+                    <p>详细记录作业全过程，包括时间、人员、内容等关键信息，为事后分析和责任追溯提供依据。</p>
+                </div>
+                <div class="principle-card">
+                    <h4>安全第一原则</h4>
+                    <p>宁可延误，不可冒险。在任何不确定情况下，优先考虑安全，宁愿停车确认也不盲目放行。</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="content-section">
+            <h2 class="section-title">
+                <span class="icon">📋</span>
+                标准作业流程
+            </h2>
+            
+            <div class="flow-step" data-step="1">
+                <h4>准备阶段</h4>
+                <p><strong>调度组织电话闭塞法区段内所有列车运行至车站站台停车待命。</strong></p>
+                <p>• 确认故障范围和影响区段<br>
+                • 通知相关车站和列车司机<br>
+                • 准备必要的通信设备和记录表格</p>
+            </div>
+            
+            <div class="flow-step" data-step="2">
+                <h4>确认阶段</h4>
+                <p><strong>调度作业实施电话闭塞的区段内所有列车位置均停至站台待命后，与实施电话闭塞法区段内的所有列车司机、车站值班员复核确认列车所在位置。</strong></p>
+                <p>• 逐一确认每列列车的准确位置<br>
+                • 核实车次号和司机信息<br>
+                • 确保通信联络畅通</p>
+            </div>
+            
+            <div class="flow-step" data-step="3">
+                <h4>实施阶段</h4>
+                <p><strong>车站值班员确认路票填写正确，发生进路办理受当后，由车站行车人员将路票交至司机，并向司机显示发车手信号。</strong></p>
+                <p>• 填写完整的路票信息<br>
+                • 双人核对路票内容<br>
+                • 现场交接并确认收到</p>
+            </div>
+            
+            <div class="flow-step" data-step="4">
+                <h4>运行阶段</h4>
+                <p><strong>司机收到路票，确认路票填写正确，后根据发车手信号动车，运行至下一车站（场、段）。</strong></p>
+                <p>• 司机仔细核对路票信息<br>
+                • 按规定速度限制运行<br>
+                • 保持与调度的通信联络</p>
+            </div>
+            
+            <div class="flow-step" data-step="5">
+                <h4>完成阶段</h4>
+                <p><strong>列车司机根据停车手信号显示停车，如无行车人员显示停车手信号则规定停车位置停车并向行车调度汇报。</strong></p>
+                <p>• 按信号指示准确停车<br>
+                • 及时向调度汇报到达情况<br>
+                • 交回路票并记录</p>
+            </div>
+        </div>
+        
+        <div class="content-section">
+            <h2 class="section-title">
+                <span class="icon">📝</span>
+                路票填写要求
+            </h2>
+            
+            <div class="highlight-box">
+                <h4>路票八要素（缺一不可）</h4>
+                <div class="requirements-grid">
+                    <div class="requirement-item">
+                        <strong>电话记录号码</strong>
+                        <span>通话记录编号</span>
+                    </div>
+                    <div class="requirement-item">
+                        <strong>车次号</strong>
+                        <span>列车编号</span>
+                    </div>
+                    <div class="requirement-item">
+                        <strong>方向</strong>
+                        <span>行车方向</span>
+                    </div>
+                    <div class="requirement-item">
+                        <strong>行车专用章</strong>
+                        <span>官方印章</span>
+                    </div>
+                    <div class="requirement-item">
+                        <strong>值班员签名</strong>
+                        <span>责任人签字</span>
+                    </div>
+                    <div class="requirement-item">
+                        <strong>口呼</strong>
+                        <span>调令号码</span>
+                    </div>
+                    <div class="requirement-item">
+                        <strong>调令号码</strong>
+                        <span>指令编号</span>
+                    </div>
+                    <div class="requirement-item">
+                        <strong>列车限速要求</strong>
+                        <span>速度限制</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="attention-list">
+                <li><strong>路票管理：</strong>路票填写不得擦白增添字句或涂改，否则应视为废票，须重新填写</li>
+                <li><strong>字迹要求：</strong>必须使用黑色或蓝色钢笔填写，字迹清晰工整</li>
+                <li><strong>核对程序：</strong>填写完成后必须由两人核对确认无误</li>
+            </div>
+        </div>
+        
+        <div class="content-section">
+            <h2 class="section-title">
+                <span class="icon">🚄</span>
+                列车运行速度规定
+            </h2>
+            
+            <table class="speed-table">
+                <thead>
+                    <tr>
+                        <th>运行区段</th>
+                        <th>限速要求</th>
+                        <th>特殊说明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>列车区间运行</td>
+                        <td>40km/h</td>
+                        <td>经过设备限速低于40km/h区段时，按设备限速规定速度运行</td>
+                    </tr>
+                    <tr>
+                        <td>出入场</td>
+                        <td>20km/h</td>
+                        <td>进出车辆段、停车场时的速度限制</td>
+                    </tr>
+                    <tr>
+                        <td>经过道岔区段</td>
+                        <td>20km/h</td>
+                        <td>通过所有道岔时必须减速</td>
+                    </tr>
+                    <tr>
+                        <td>进、出车站</td>
+                        <td>20km/h</td>
+                        <td>车站范围内的速度限制</td>
+                    </tr>
+                    <tr>
+                        <td>400米及以下半径弯道</td>
+                        <td>30km/h</td>
+                        <td>瞭望条件不良的区段</td>
+                    </tr>
+                    <tr>
+                        <td>5号线东川路站至金平路站区间</td>
+                        <td>25km/h</td>
+                        <td>300米半径弯道以不高于25km/h的速度通过</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="content-section">
+            <h2 class="section-title">
+                <span class="icon">⚠️</span>
+                关键注意事项
+            </h2>
+            
+            <ul class="attention-list">
+                <li><strong>列车定位：</strong>在运营期间实施电话闭塞法时，各岗位应进行列车定位，确认出话闭塞法区段内列车的位置</li>
+                <li><strong>反向运行：</strong>列车采用电话闭塞法反向运行时，除按电话闭塞流程办理外，还需在各岗位中注明"反向运行"，并在路票左上角加盖反向章</li>
+                <li><strong>通信保障：</strong>确保电话通信设备正常，备用通信手段可用</li>
+                <li><strong>人员配置：</strong>关键岗位必须有经过培训的专业人员值守</li>
+                <li><strong>应急预案：</strong>制定详细的应急处置预案，包括设备故障、通信中断等情况</li>
+                <li><strong>安全防护：</strong>在故障区段设置必要的安全防护措施</li>
+            </ul>
+        </div>
+        
+        <div class="content-section">
+            <h2 class="section-title">
+                <span class="icon">🚨</span>
+                典型事故案例分析
+            </h2>
+            
+            <div class="case-study">
+                <h4>案例一：路票填写错误导致的安全隐患</h4>
+                <p><strong>事故经过：</strong>某线路实施电话闭塞法时，值班员在路票上漏填列车限速要求，司机按正常速度运行，在设备故障区段险些发生事故。</p>
+                <div class="case-lesson">
+                    <strong>教训总结：</strong><br>
+                    • 路票八要素缺一不可，必须严格按规定填写和检查<br>
+                    • 建立双人核对制度，确保信息完整准确<br>
+                    • 加强人员培训，提高安全意识
+                </div>
+            </div>
+            
+            <div class="case-study">
+                <h4>案例二：通信中断导致的运行混乱</h4>
+                <p><strong>事故经过：</strong>某区段实施电话闭塞法期间，通信设备故障导致调度与现场失联，多列列车滞留，影响运营秩序。</p>
+                <div class="case-lesson">
+                    <strong>教训总结：</strong><br>
+                    • 必须建立多重通信保障机制<br>
+                    • 制定通信中断应急预案<br>
+                    • 定期检查和维护通信设备
+                </div>
+            </div>
+        </div>
+        
+        <div class="content-section">
+            <h2 class="section-title">
+                <span class="icon">💡</span>
+                最佳实践建议
+            </h2>
+            
+            <div class="highlight-box">
+                <h4>提升电话闭塞法实施效果的关键措施</h4>
+                <p>• <strong>定期演练：</strong>组织定期的电话闭塞法演练，提高人员熟练度</p>
+                <p>• <strong>标准化作业：</strong>制定详细的作业指导书，确保操作标准化</p>
+                <p>• <strong>技术改进：</strong>采用现代化通信设备，提高信息传递效率</p>
+                <p>• <strong>培训强化：</strong>加强相关人员的专业培训和考核</p>
+                <p>• <strong>经验总结：</strong>及时总结实施经验，不断完善作业流程</p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 添加一些交互效果
+        document.addEventListener('DOMContentLoaded', function() {
+            // 为所有卡片添加悬停效果
+            const cards = document.querySelectorAll('.principle-card, .case-study, .highlight-box');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px)';
+                    this.style.transition = 'all 0.3s ease';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+            
+            // 为流程步骤添加点击展开效果
+            const flowSteps = document.querySelectorAll('.flow-step');
+            flowSteps.forEach(step => {
+                step.addEventListener('click', function() {
+                    this.style.backgroundColor = this.style.backgroundColor === 'rgb(232, 244, 253)' ? '#f8f9fa' : '#e8f4fd';
+                });
+            });
+        });
+        
+        // 返回上级页面函数
+        function goBack() {
+            // 检查是否有历史记录
+            if (document.referrer && document.referrer.includes('knowledge-graph.html')) {
+                window.history.back();
+            } else {
+                // 如果没有历史记录或不是从知识图谱来的，直接跳转到知识图谱
+                window.location.href = 'knowledge-graph.html';
+            }
+        }
+    </script>
+</body>
+</html>

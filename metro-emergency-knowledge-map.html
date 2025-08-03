@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>城市轨道交通应急处置知识图谱</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .controls {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .btn {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+        
+        .btn.zoom-in {
+            background: linear-gradient(45deg, #27ae60, #2ecc71);
+        }
+        
+        .btn.zoom-out {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+        }
+        
+        .btn.reset {
+            background: linear-gradient(45deg, #9b59b6, #8e44ad);
+        }
+        
+        .btn.fullscreen {
+            background: linear-gradient(45deg, #f39c12, #e67e22);
+        }
+        
+        #knowledge-map {
+            width: 100%;
+            height: 800px;
+            border: 2px solid #bdc3c7;
+            border-radius: 15px;
+            background: #ffffff;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .tooltip {
+            position: absolute;
+            background: rgba(44, 62, 80, 0.95);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            pointer-events: none;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            max-width: 300px;
+            line-height: 1.4;
+        }
+        
+        .legend {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            font-size: 12px;
+            z-index: 100;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .status {
+            text-align: center;
+            font-size: 1.2em;
+            color: #7f8c8d;
+            margin-bottom: 20px;
+            min-height: 30px;
+        }
+        
+        .fullscreen-mode {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 10000;
+            background: white;
+        }
+        
+        .fullscreen-mode .container {
+            max-width: none;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            border-radius: 0;
+            padding: 20px;
+        }
+        
+        .fullscreen-mode #knowledge-map {
+            height: calc(100vh - 200px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚇 城市轨道交通应急处置知识图谱</h1>
+        
+        <div class="status" id="status-text">正在初始化知识图谱...</div>
+        
+        <div class="controls">
+            <button class="btn" id="replay-btn" onclick="replayAnimation()">🔄 重播动画</button>
+            <button class="btn zoom-in" onclick="zoomIn()">🔍 放大</button>
+            <button class="btn zoom-out" onclick="zoomOut()">🔎 缩小</button>
+            <button class="btn reset" onclick="resetZoom()">↻ 重置</button>
+            <button class="btn fullscreen" onclick="toggleFullscreen()">⛶ 全屏</button>
+        </div>
+        
+        <div id="knowledge-map"></div>
+        
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: #e74c3c;"></div>
+                <span>中心节点</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #3498db;"></div>
+                <span>主要类别</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #2ecc71;"></div>
+                <span>具体故障</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #f39c12;"></div>
+                <span>处置流程</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #9b59b6;"></div>
+                <span>操作步骤</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="tooltip" id="tooltip" style="display: none;"></div>
+    
+    <script>
+        // 知识图谱数据
+        const knowledgeData = {
+            nodes: [
+                // 中心节点
+                { id: "center", name: "城市轨道交通\n应急处置", level: 0, category: "center", description: "城市轨道交通系统应急处置的核心知识体系" },
+                
+                // 主要类别节点
+                { id: "equipment", name: "设备类故障\n应急处置", level: 1, category: "main", description: "各类设备故障的应急处置方法和流程" },
+                { id: "passenger", name: "乘客事务类\n应急处置", level: 1, category: "main", description: "乘客相关突发事件的应急处置" },
+                { id: "environment", name: "环境类\n应急处置", level: 1, category: "main", description: "环境因素导致的应急情况处置" },
+                { id: "automatic", name: "全自动运行线路\n应急处置", level: 1, category: "main", description: "全自动运行系统的特殊应急处置" },
+                
+                // 设备故障具体类型
+                { id: "platform_door", name: "站台门故障", level: 2, category: "fault", description: "站台门系统故障的诊断与处置" },
+                { id: "signal_equipment", name: "信号设备故障", level: 2, category: "fault", description: "信号系统各类设备故障处置" },
+                { id: "train_fault", name: "列车故障", level: 2, category: "fault", description: "列车设备故障的应急处置" },
+                { id: "power_outage", name: "大面积停电", level: 2, category: "fault", description: "电力系统大面积故障处置" },
+                
+                // 信号设备故障详细分类
+                { id: "interlocking", name: "联锁区故障", level: 3, category: "signal_detail", description: "联锁设备故障的应急处置方法" },
+                { id: "track_circuit", name: "轨道电路故障", level: 3, category: "signal_detail", description: "轨道电路系统故障处置" },
+                { id: "turnout", name: "道岔故障", level: 3, category: "signal_detail", description: "道岔设备故障处置" },
+                { id: "ats_fault", name: "ATS故障", level: 3, category: "signal_detail", description: "列车自动监督系统故障处置" },
+                
+                // 电话闭塞法详细流程
+                { id: "phone_block_procedure", name: "电话闭塞法\n实施程序", level: 4, category: "procedure", description: "电话闭塞法的标准实施程序" },
+                { id: "phone_block_conditions", name: "电话闭塞法\n适用条件", level: 4, category: "procedure", description: "电话闭塞法的适用条件和前提" },
+                { id: "phone_block_communication", name: "电话闭塞法\n通信规程", level: 4, category: "procedure", description: "电话闭塞法中的通信标准和规程" },
+                { id: "phone_block_safety", name: "电话闭塞法\n安全措施", level: 4, category: "procedure", description: "电话闭塞法实施中的安全保障措施" },
+                
+                // 手摇道岔详细操作
+                { id: "manual_turnout_check", name: "手摇道岔\n检查程序", level: 4, category: "operation", description: "手摇道岔操作前的检查程序" },
+                { id: "manual_turnout_operation", name: "手摇道岔\n操作步骤", level: 4, category: "operation", description: "手摇道岔的标准操作步骤" },
+                { id: "manual_turnout_safety", name: "手摇道岔\n安全防护", level: 4, category: "operation", description: "手摇道岔操作的安全防护措施" },
+                { id: "manual_turnout_confirm", name: "手摇道岔\n确认程序", level: 4, category: "operation", description: "手摇道岔操作后的确认程序" },
+                
+                // 乘客事务类应急处置
+                { id: "passenger_injury", name: "乘客伤病", level: 2, category: "passenger_detail", description: "乘客伤病事件的应急处置" },
+                { id: "passenger_conflict", name: "乘客纠纷", level: 2, category: "passenger_detail", description: "乘客间纠纷的处理方法" },
+                { id: "passenger_emergency", name: "乘客紧急求助", level: 2, category: "passenger_detail", description: "乘客紧急求助的响应处置" },
+                { id: "crowd_control", name: "客流控制", level: 2, category: "passenger_detail", description: "大客流情况下的控制措施" },
+                
+                // 环境类应急处置
+                { id: "fire_emergency", name: "火灾应急", level: 2, category: "env_detail", description: "火灾事故的应急处置" },
+                { id: "flood_emergency", name: "水淹应急", level: 2, category: "env_detail", description: "水淹事故的应急处置" },
+                { id: "earthquake_emergency", name: "地震应急", level: 2, category: "env_detail", description: "地震灾害的应急处置" },
+                { id: "weather_emergency", name: "恶劣天气应急", level: 2, category: "env_detail", description: "恶劣天气条件下的应急处置" },
+                
+                // 全自动运行线路应急处置
+                { id: "auto_degraded", name: "降级运行", level: 2, category: "auto_detail", description: "全自动系统降级运行的处置" },
+                { id: "auto_manual", name: "人工接管", level: 2, category: "auto_detail", description: "全自动系统人工接管程序" },
+                { id: "auto_communication", name: "通信中断处置", level: 2, category: "auto_detail", description: "全自动系统通信中断的处置" },
+                { id: "auto_safety", name: "安全防护", level: 2, category: "auto_detail", description: "全自动运行中的安全防护措施" }
+            ],
+            links: []
+        };
+        
+        // 生成连接关系
+        function generateLinks() {
+            const links = [];
+            
+            // 中心节点连接主要类别
+            const mainCategories = ["equipment", "passenger", "environment", "automatic"];
+            mainCategories.forEach(category => {
+                links.push({ source: "center", target: category });
+            });
+            
+            // 设备类故障连接具体故障类型
+            const equipmentFaults = ["platform_door", "signal_equipment", "train_fault", "power_outage"];
+            equipmentFaults.forEach(fault => {
+                links.push({ source: "equipment", target: fault });
+            });
+            
+            // 信号设备故障连接详细分类
+            const signalDetails = ["interlocking", "track_circuit", "turnout", "ats_fault"];
+            signalDetails.forEach(detail => {
+                links.push({ source: "signal_equipment", target: detail });
+            });
+            
+            // 联锁区故障连接电话闭塞法
+            const phoneBlockProcedures = ["phone_block_procedure", "phone_block_conditions", "phone_block_communication", "phone_block_safety"];
+            phoneBlockProcedures.forEach(procedure => {
+                links.push({ source: "interlocking", target: procedure });
+            });
+            
+            // 道岔故障连接手摇道岔操作
+            const manualTurnoutOperations = ["manual_turnout_check", "manual_turnout_operation", "manual_turnout_safety", "manual_turnout_confirm"];
+            manualTurnoutOperations.forEach(operation => {
+                links.push({ source: "turnout", target: operation });
+            });
+            
+            // 乘客事务类连接具体类型
+            const passengerDetails = ["passenger_injury", "passenger_conflict", "passenger_emergency", "crowd_control"];
+            passengerDetails.forEach(detail => {
+                links.push({ source: "passenger", target: detail });
+            });
+            
+            // 环境类连接具体类型
+            const envDetails = ["fire_emergency", "flood_emergency", "earthquake_emergency", "weather_emergency"];
+            envDetails.forEach(detail => {
+                links.push({ source: "environment", target: detail });
+            });
+            
+            // 全自动运行连接具体类型
+            const autoDetails = ["auto_degraded", "auto_manual", "auto_communication", "auto_safety"];
+            autoDetails.forEach(detail => {
+                links.push({ source: "automatic", target: detail });
+            });
+            
+            return links;
+        }
+        
+        knowledgeData.links = generateLinks();
+        
+        // 颜色映射
+        const colorMap = {
+            center: "#e74c3c",
+            main: "#3498db",
+            fault: "#2ecc71",
+            signal_detail: "#f39c12",
+            procedure: "#9b59b6",
+            operation: "#e67e22",
+            passenger_detail: "#1abc9c",
+            env_detail: "#34495e",
+            auto_detail: "#16a085"
+        };
+        
+        // SVG 设置
+        let svg, g, simulation;
+        let currentZoom = 1;
+        let isFullscreen = false;
+        
+        // 状态文本更新
+        function updateStatus(text) {
+            document.getElementById('status-text').textContent = text;
+        }
+        
+        // 重播动画
+        function replayAnimation() {
+            updateStatus('正在重新初始化...');
+            document.getElementById('knowledge-map').innerHTML = '';
+            setTimeout(() => {
+                initializeKnowledgeMap();
+            }, 500);
+        }
+        
+        // 缩放功能
+        function zoomIn() {
+            currentZoom = Math.min(currentZoom * 1.2, 3);
+            g.transition().duration(300).attr('transform', `scale(${currentZoom})`);
+        }
+        
+        function zoomOut() {
+            currentZoom = Math.max(currentZoom / 1.2, 0.5);
+            g.transition().duration(300).attr('transform', `scale(${currentZoom})`);
+        }
+        
+        function resetZoom() {
+            currentZoom = 1;
+            g.transition().duration(500).attr('transform', 'scale(1)');
+        }
+        
+        // 全屏功能
+        function toggleFullscreen() {
+            const container = document.querySelector('.container');
+            if (!isFullscreen) {
+                container.classList.add('fullscreen-mode');
+                document.querySelector('.btn.fullscreen').textContent = '⛶ 退出全屏';
+                isFullscreen = true;
+                // 重新初始化以适应新尺寸
+                setTimeout(() => {
+                    replayAnimation();
+                }, 100);
+            } else {
+                container.classList.remove('fullscreen-mode');
+                document.querySelector('.btn.fullscreen').textContent = '⛶ 全屏';
+                isFullscreen = false;
+                // 重新初始化以适应新尺寸
+                setTimeout(() => {
+                    replayAnimation();
+                }, 100);
+            }
+        }
+        
+        // 初始化知识图谱
+        function initializeKnowledgeMap() {
+            const container = document.getElementById('knowledge-map');
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            
+            svg = d3.select('#knowledge-map')
+                .append('svg')
+                .attr('width', width)
+                .attr('height', height);
+            
+            g = svg.append('g');
+            
+            // 创建力导向图
+            simulation = d3.forceSimulation(knowledgeData.nodes)
+                .force('link', d3.forceLink(knowledgeData.links).id(d => d.id).distance(d => {
+                    // 根据层级调整连接距离
+                    const sourceLevel = knowledgeData.nodes.find(n => n.id === d.source.id || n.id === d.source)?.level || 0;
+                    const targetLevel = knowledgeData.nodes.find(n => n.id === d.target.id || n.id === d.target)?.level || 0;
+                    return 80 + Math.abs(targetLevel - sourceLevel) * 20;
+                }))
+                .force('charge', d3.forceManyBody().strength(-300))
+                .force('center', d3.forceCenter(width / 2, height / 2))
+                .force('collision', d3.forceCollide().radius(d => getNodeRadius(d) + 5));
+            
+            // 创建连线
+            const link = g.append('g')
+                .selectAll('line')
+                .data(knowledgeData.links)
+                .enter().append('line')
+                .attr('stroke', d => {
+                    const sourceLevel = knowledgeData.nodes.find(n => n.id === d.source.id || n.id === d.source)?.level || 0;
+                    const targetLevel = knowledgeData.nodes.find(n => n.id === d.target.id || n.id === d.target)?.level || 0;
+                    if (sourceLevel === 0 || targetLevel === 0) return '#e74c3c';
+                    if (sourceLevel === 1 || targetLevel === 1) return '#3498db';
+                    return '#95a5a6';
+                })
+                .attr('stroke-width', d => {
+                    const sourceLevel = knowledgeData.nodes.find(n => n.id === d.source.id || n.id === d.source)?.level || 0;
+                    const targetLevel = knowledgeData.nodes.find(n => n.id === d.target.id || n.id === d.target)?.level || 0;
+                    if (sourceLevel === 0 || targetLevel === 0) return 3;
+                    if (sourceLevel === 1 || targetLevel === 1) return 2.5;
+                    return 2;
+                })
+                .attr('stroke-dasharray', d => {
+                    const sourceLevel = knowledgeData.nodes.find(n => n.id === d.source.id || n.id === d.source)?.level || 0;
+                    const targetLevel = knowledgeData.nodes.find(n => n.id === d.target.id || n.id === d.target)?.level || 0;
+                    if (sourceLevel >= 3 || targetLevel >= 3) return '5,5';
+                    return 'none';
+                })
+                .attr('opacity', 0);
+            
+            // 添加渐变定义
+            const defs = svg.append('defs');
+            
+            // 为每个类别创建渐变
+            Object.keys(colorMap).forEach(category => {
+                const gradient = defs.append('radialGradient')
+                    .attr('id', `gradient-${category}`)
+                    .attr('cx', '30%')
+                    .attr('cy', '30%');
+                
+                gradient.append('stop')
+                    .attr('offset', '0%')
+                    .attr('stop-color', d3.color(colorMap[category]).brighter(0.5));
+                    
+                gradient.append('stop')
+                    .attr('offset', '100%')
+                    .attr('stop-color', colorMap[category]);
+            });
+            
+            // 添加阴影滤镜
+            const filter = defs.append('filter')
+                .attr('id', 'drop-shadow')
+                .attr('x', '-50%')
+                .attr('y', '-50%')
+                .attr('width', '200%')
+                .attr('height', '200%');
+                
+            filter.append('feDropShadow')
+                .attr('dx', 2)
+                .attr('dy', 2)
+                .attr('stdDeviation', 3)
+                .attr('flood-opacity', 0.3);
+            
+            // 创建节点
+            const node = g.append('g')
+                .selectAll('circle')
+                .data(knowledgeData.nodes)
+                .enter().append('circle')
+                .attr('r', d => getNodeRadius(d))
+                .attr('fill', d => `url(#gradient-${d.category})`)
+                .attr('stroke', '#ffffff')
+                .attr('stroke-width', d => d.level === 0 ? 4 : 3)
+                .attr('opacity', 0)
+                .style('filter', 'url(#drop-shadow)')
+                .call(d3.drag()
+                    .on('start', dragstarted)
+                    .on('drag', dragged)
+                    .on('end', dragended))
+                .on('mouseover', showTooltip)
+                .on('mouseout', hideTooltip);
+            
+            // 创建文本标签
+        const text = g.append('g')
+            .selectAll('text')
+            .data(knowledgeData.nodes)
+            .enter().append('text')
+            .attr('text-anchor', 'middle')
+            .attr('dy', '.35em')
+            .attr('font-size', d => getTextSize(d))
+            .attr('font-weight', d => d.level === 0 ? 'bold' : d.level === 1 ? '600' : 'normal')
+            .attr('fill', d => d.level === 0 ? '#ffffff' : '#2c3e50')
+            .attr('opacity', 0)
+            .style('pointer-events', 'none')
+            .style('text-shadow', d => d.level === 0 ? '1px 1px 2px rgba(0,0,0,0.5)' : 'none')
+            .selectAll('tspan')
+            .data(d => d.name.split('\n'))
+            .enter().append('tspan')
+            .attr('x', 0)
+            .attr('dy', (d, i) => i === 0 ? 0 : '1.2em')
+            .text(d => d);
+            
+        // 创建外围标签（用于显示在节点外部的文字）
+        const outerText = g.append('g')
+            .selectAll('text')
+            .data(knowledgeData.nodes.filter(d => d.level >= 2))
+            .enter().append('text')
+            .attr('text-anchor', 'middle')
+            .attr('dy', d => getNodeRadius(d) + 25)
+            .attr('font-size', '11px')
+            .attr('font-weight', 'normal')
+            .attr('fill', '#34495e')
+            .attr('opacity', 0)
+            .style('pointer-events', 'none')
+            .style('background', 'rgba(255,255,255,0.8)')
+            .text(d => d.name.replace('\n', ' '));
+            
+            // 动画显示
+            startAnimation(node, link, text, outerText);
+            
+            // 更新位置
+            simulation.on('tick', () => {
+                link
+                    .attr('x1', d => d.source.x)
+                    .attr('y1', d => d.source.y)
+                    .attr('x2', d => d.target.x)
+                    .attr('y2', d => d.target.y);
+                
+                node
+                    .attr('cx', d => d.x)
+                    .attr('cy', d => d.y);
+                
+                text
+                    .attr('x', d => d.x)
+                    .attr('y', d => d.y);
+                    
+                outerText
+                    .attr('x', d => d.x)
+                    .attr('y', d => d.y + getNodeRadius(d) + 25);
+            });
+        }
+        
+        // 获取节点半径
+        function getNodeRadius(d) {
+            switch(d.level) {
+                case 0: return 40; // 中心节点
+                case 1: return 30; // 主要类别
+                case 2: return 25; // 具体故障
+                case 3: return 20; // 详细分类
+                case 4: return 18; // 操作步骤
+                default: return 15;
+            }
+        }
+        
+        // 获取文本大小
+        function getTextSize(d) {
+            switch(d.level) {
+                case 0: return '16px'; // 中心节点
+                case 1: return '13px'; // 主要类别
+                case 2: return '11px'; // 具体故障
+                case 3: return '10px'; // 详细分类
+                case 4: return '9px';  // 操作步骤
+                default: return '8px';
+            }
+        }
+        
+        // 开始动画
+        function startAnimation(node, link, text, outerText) {
+            updateStatus('正在构建知识图谱...');
+            
+            // 按层级依次显示节点
+            const maxLevel = Math.max(...knowledgeData.nodes.map(d => d.level));
+            
+            for (let level = 0; level <= maxLevel; level++) {
+                setTimeout(() => {
+                    const levelNodes = knowledgeData.nodes.filter(d => d.level === level);
+                    
+                    node.filter(d => d.level === level)
+                        .transition()
+                        .duration(800)
+                        .delay((d, i) => i * 100)
+                        .attr('opacity', 1)
+                        .attr('r', d => getNodeRadius(d) * 1.2)
+                        .transition()
+                        .duration(300)
+                        .attr('r', d => getNodeRadius(d));
+                    
+                    text.filter(d => d.level === level)
+                        .transition()
+                        .duration(800)
+                        .delay((d, i) => i * 100)
+                        .attr('opacity', 1);
+                    
+                    // 显示外围标签（仅对level >= 2的节点）
+                    if (level >= 2) {
+                        outerText.filter(d => d.level === level)
+                            .transition()
+                            .duration(1000)
+                            .delay((d, i) => i * 150 + 500)
+                            .attr('opacity', 0.8);
+                    }
+                    
+                    // 显示连接到当前层级的连线
+                    if (level > 0) {
+                        link.filter(d => {
+                            const targetLevel = knowledgeData.nodes.find(n => n.id === d.target.id || n.id === d.target)?.level;
+                            return targetLevel === level;
+                        })
+                        .transition()
+                        .duration(600)
+                        .delay((d, i) => i * 50)
+                        .attr('opacity', 0.6);
+                    }
+                    
+                    if (level === maxLevel) {
+                        setTimeout(() => {
+                            updateStatus('知识图谱构建完成！点击节点查看详细信息');
+                        }, 1500);
+                    }
+                }, level * 1500);
+            }
+        }
+        
+        // 拖拽功能
+        function dragstarted(event, d) {
+            if (!event.active) simulation.alphaTarget(0.3).restart();
+            d.fx = d.x;
+            d.fy = d.y;
+        }
+        
+        function dragged(event, d) {
+            d.fx = event.x;
+            d.fy = event.y;
+        }
+        
+        function dragended(event, d) {
+            if (!event.active) simulation.alphaTarget(0);
+            d.fx = null;
+            d.fy = null;
+        }
+        
+        // 工具提示
+        function showTooltip(event, d) {
+            const tooltip = document.getElementById('tooltip');
+            tooltip.style.display = 'block';
+            tooltip.innerHTML = `<strong>${d.name.replace('\n', ' ')}</strong><br>${d.description}`;
+            tooltip.style.left = (event.pageX + 10) + 'px';
+            tooltip.style.top = (event.pageY - 10) + 'px';
+        }
+        
+        function hideTooltip() {
+            document.getElementById('tooltip').style.display = 'none';
+        }
+        
+        // 页面加载时初始化
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                initializeKnowledgeMap();
+            }, 500);
+        });
+        
+        // 窗口大小改变时重新初始化
+        window.addEventListener('resize', () => {
+            if (!isFullscreen) {
+                setTimeout(() => {
+                    replayAnimation();
+                }, 300);
+            }
+        });
+    </script>
+</body>
+</html>

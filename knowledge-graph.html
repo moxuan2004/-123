@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>城市轨道交通应急处置知识图谱</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            overflow: hidden;
+            color: white;
+        }
+        
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0,0,0,0.8);
+            padding: 15px 20px;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+        
+        .header h1 {
+            font-size: 1.8em;
+            text-align: center;
+            margin: 0;
+        }
+        
+        .controls {
+            position: fixed;
+            top: 80px;
+            left: 20px;
+            background: rgba(0,0,0,0.8);
+            padding: 15px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+        }
+        
+        .control-group {
+            margin-bottom: 15px;
+        }
+        
+        .control-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+        
+        .control-group button {
+            background: #34495e;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            margin: 2px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .control-group button:hover {
+            background: #2c3e50;
+        }
+        
+        .control-group button.active {
+            background: #4CAF50;
+        }
+        
+        #graph {
+            width: 100vw;
+            height: 100vh;
+        }
+        
+        .node {
+            cursor: pointer;
+        }
+        
+        .node:hover {
+            stroke-width: 3px;
+        }
+        
+        .link {
+            stroke: #999;
+            stroke-opacity: 0.6;
+            stroke-width: 2px;
+        }
+        
+        .node-label {
+            font-size: 12px;
+            font-weight: bold;
+            text-anchor: middle;
+            pointer-events: none;
+            fill: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+        }
+        
+        .tooltip {
+            position: absolute;
+            background: rgba(0,0,0,0.9);
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            pointer-events: none;
+            z-index: 1001;
+            max-width: 300px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .legend {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.8);
+            padding: 15px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+        }
+        
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .info-panel {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            width: 300px;
+            background: rgba(0,0,0,0.8);
+            padding: 15px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            display: none;
+        }
+        
+        .info-panel h3 {
+            margin-bottom: 10px;
+            color: #4CAF50;
+        }
+        
+        .info-panel .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🚇 城市轨道交通应急处置知识图谱</h1>
+    </div>
+    
+    <div class="controls">
+        <div class="control-group">
+            <label>当前层级：</label>
+            <div id="level-info">
+                <p id="current-level-text">第一层 - 城市轨道交通应急处置</p>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>导航：</label>
+            <button onclick="goBack()" style="background: #e74c3c; margin-bottom: 10px;">← 返回上级</button>
+        </div>
+        <div class="control-group">
+            <label>显示类别：</label>
+            <button onclick="filterNodes('all')" class="active">全部</button>
+            <button onclick="filterNodes('equipment')">设备故障</button>
+            <button onclick="filterNodes('passenger')">乘客事务</button>
+            <button onclick="filterNodes('environment')">环境应急</button>
+            <button onclick="filterNodes('automatic')">全自动运行</button>
+        </div>
+        <div class="control-group">
+            <label>快速访问：</label>
+            <button onclick="openPhoneBlockDetail()" style="background: #4CAF50; color: white; margin-right: 5px;">📞 电话闭塞法</button>
+            <button onclick="openManualSwitchDetail()" style="background: #FF9800; color: white;">🔧 手摇道岔</button>
+        </div>
+        <div class="control-group">
+            <label>操作：</label>
+            <button onclick="resetView()">重置视图</button>
+            <button onclick="toggleSimulation()">暂停/继续</button>
+        </div>
+        <div class="control-group">
+            <label>使用说明：</label>
+            <div style="font-size: 12px; color: #666; line-height: 1.4;">
+                <p><strong>双击</strong>有子节点的节点展开/收起下级</p>
+                <p><strong>单击</strong>节点查看详细信息</p>
+                <p>拖拽节点调整位置</p>
+                <p><span style="color: #FFD700;">●</span> 可展开 <span style="color: #FF6B6B;">●</span> 已展开</p>
+                <p><strong>快速访问：</strong>点击绿色/橙色按钮直接打开重点页面</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="legend">
+        <div class="legend-item">
+            <div class="legend-color" style="background: #ff6b6b;"></div>
+            <span>设备类故障</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #4ecdc4;"></div>
+            <span>乘客事务类</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #45b7d1;"></div>
+            <span>环境类应急</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #f9ca24;"></div>
+            <span>全自动运行</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #6c5ce7;"></div>
+            <span>核心节点</span>
+        </div>
+    </div>
+    
+    <div class="info-panel" id="infoPanel">
+        <button class="close-btn" onclick="closeInfoPanel()">×</button>
+        <h3 id="infoTitle"></h3>
+        <div id="infoContent"></div>
+    </div>
+    
+    <svg id="graph"></svg>
+    
+    <script>
+        // 分层知识图谱数据结构
+        const hierarchicalData = {
+            // 第一层：根节点
+            level1: {
+                nodes: [
+                    { id: "center", name: "城市轨道交通\n应急处置", group: "center", size: 50, level: 1, 
+                      description: "城市轨道交通应急处置知识图谱的核心节点，点击展开查看各类应急处置分类",
+                      hasChildren: true }
+                ],
+                links: []
+            },
+            
+            // 第二层：主要分类
+            level2: {
+                nodes: [
+                    { id: "center", name: "城市轨道交通\n应急处置", group: "center", size: 50, level: 2, 
+                      description: "城市轨道交通应急处置知识图谱的核心节点", hasChildren: false },
+                    { id: "equipment", name: "设备类故障\n应急处置", group: "equipment", size: 35, level: 2,
+                      description: "包括站台门故障、信号设备故障、列车故障、大面积停电等设备相关的应急处置", hasChildren: true },
+                    { id: "passenger", name: "乘客事务类\n应急处置", group: "passenger", size: 35, level: 2,
+                      description: "涉及乘客安全和服务的各类应急处置", hasChildren: true },
+                    { id: "environment", name: "环境类\n应急处置", group: "environment", size: 35, level: 2,
+                      description: "环境因素导致的各类应急情况处置", hasChildren: true },
+                    { id: "automatic", name: "全自动运行\n线路应急", group: "automatic", size: 35, level: 2,
+                      description: "全自动运行线路特有的应急处置方案", hasChildren: true },
+                    { id: "procedures", name: "标准处置流程", group: "center", size: 30, level: 2,
+                      description: "发现-报告-响应-处置-恢复-总结的标准化流程", hasChildren: true },
+                    { id: "safety_measures", name: "安全防护措施", group: "center", size: 30, level: 2,
+                      description: "人员防护、设备防护、现场警戒等安全措施", hasChildren: true }
+                ],
+                links: [
+                    { source: "center", target: "equipment", strength: 1 },
+                    { source: "center", target: "passenger", strength: 1 },
+                    { source: "center", target: "environment", strength: 1 },
+                    { source: "center", target: "automatic", strength: 1 },
+                    { source: "center", target: "procedures", strength: 0.8 },
+                    { source: "center", target: "safety_measures", strength: 0.8 }
+                ]
+            },
+            
+            // 第三层：具体分类
+            level3: {
+                // 设备类故障的子节点
+                equipment: {
+                    nodes: [
+                        { id: "equipment", name: "设备类故障\n应急处置", group: "equipment", size: 35, level: 3,
+                          description: "设备相关的应急处置总览", hasChildren: false },
+                        { id: "platform_door", name: "站台门故障", group: "equipment", size: 25, level: 3,
+                          description: "站台门开关异常、夹人、传感器故障等处置方法", hasChildren: true },
+                        { id: "signal_equipment", name: "信号设备故障", group: "equipment", size: 30, level: 3,
+                          description: "联锁区故障、轨道电路、道岔、ATS故障的详细处置方案", hasChildren: true },
+                        { id: "train_fault", name: "列车故障", group: "equipment", size: 25, level: 3,
+                          description: "牵引故障、制动故障、车门故障等列车相关故障处置", hasChildren: true },
+                        { id: "power_outage", name: "大面积停电", group: "equipment", size: 25, level: 3,
+                          description: "供电系统故障、应急电源启动等电力相关应急处置", hasChildren: true }
+                    ],
+                    links: [
+                        { source: "equipment", target: "platform_door", strength: 0.8 },
+                        { source: "equipment", target: "signal_equipment", strength: 1 },
+                        { source: "equipment", target: "train_fault", strength: 0.8 },
+                        { source: "equipment", target: "power_outage", strength: 0.8 }
+                    ]
+                },
+                
+                // 乘客事务类的子节点
+                passenger: {
+                    nodes: [
+                        { id: "passenger", name: "乘客事务类\n应急处置", group: "passenger", size: 35, level: 3,
+                          description: "乘客相关应急处置总览", hasChildren: false },
+                        { id: "passenger_illness", name: "乘客伤病", group: "passenger", size: 25, level: 3,
+                          description: "突发疾病、外伤、心脏病等医疗急救处置", hasChildren: true },
+                        { id: "passenger_dispute", name: "乘客纠纷", group: "passenger", size: 25, level: 3,
+                          description: "乘客冲突、投诉处理、安全疏导方法", hasChildren: true },
+                        { id: "crowd_control", name: "大客流控制", group: "passenger", size: 25, level: 3,
+                          description: "客流控制、疏散引导、安全管理措施", hasChildren: true },
+                        { id: "emergency_evacuation", name: "紧急疏散", group: "passenger", size: 25, level: 3,
+                          description: "火灾、停电等紧急情况下的乘客疏散程序", hasChildren: true }
+                    ],
+                    links: [
+                        { source: "passenger", target: "passenger_illness", strength: 0.8 },
+                        { source: "passenger", target: "passenger_dispute", strength: 0.8 },
+                        { source: "passenger", target: "crowd_control", strength: 0.8 },
+                        { source: "passenger", target: "emergency_evacuation", strength: 0.8 }
+                    ]
+                },
+                
+                // 环境类应急的子节点
+                environment: {
+                    nodes: [
+                        { id: "environment", name: "环境类\n应急处置", group: "environment", size: 35, level: 3,
+                          description: "环境相关应急处置总览", hasChildren: false },
+                        { id: "fire", name: "火灾事故", group: "environment", size: 25, level: 3,
+                          description: "火灾报警、人员疏散、消防处置的完整流程", hasChildren: true },
+                        { id: "flooding", name: "水淹事故", group: "environment", size: 25, level: 3,
+                          description: "暴雨积水、管道破裂、排水处置方案", hasChildren: true },
+                        { id: "severe_weather", name: "恶劣天气", group: "environment", size: 25, level: 3,
+                          description: "台风、暴雪、雷电等极端天气的应对措施", hasChildren: true },
+                        { id: "earthquake", name: "地震应急", group: "environment", size: 25, level: 3,
+                          description: "地震发生时的应急响应和安全防护措施", hasChildren: true }
+                    ],
+                    links: [
+                        { source: "environment", target: "fire", strength: 0.8 },
+                        { source: "environment", target: "flooding", strength: 0.8 },
+                        { source: "environment", target: "severe_weather", strength: 0.8 },
+                        { source: "environment", target: "earthquake", strength: 0.8 }
+                    ]
+                },
+                
+                // 全自动运行的子节点
+                automatic: {
+                    nodes: [
+                        { id: "automatic", name: "全自动运行\n线路应急", group: "automatic", size: 35, level: 3,
+                          description: "全自动运行线路应急处置总览", hasChildren: false },
+                        { id: "ato_fault", name: "ATO系统故障", group: "automatic", size: 25, level: 3,
+                          description: "自动驾驶系统异常、降级运行处置", hasChildren: true },
+                        { id: "unmanned_platform", name: "无人值守站台", group: "automatic", size: 25, level: 3,
+                          description: "远程监控、应急响应、乘客救援方案", hasChildren: true },
+                        { id: "communication", name: "通信系统故障", group: "automatic", size: 25, level: 3,
+                          description: "车地通信、数据传输、网络故障处置", hasChildren: true },
+                        { id: "remote_control", name: "远程控制系统", group: "automatic", size: 25, level: 3,
+                          description: "远程监控和控制系统的故障处置", hasChildren: true }
+                    ],
+                    links: [
+                        { source: "automatic", target: "ato_fault", strength: 0.8 },
+                        { source: "automatic", target: "unmanned_platform", strength: 0.8 },
+                        { source: "automatic", target: "communication", strength: 0.8 },
+                        { source: "automatic", target: "remote_control", strength: 0.8 }
+                    ]
+                },
+                
+                // 标准处置流程的子节点
+                procedures: {
+                    nodes: [
+                        { id: "procedures", name: "标准处置流程", group: "center", size: 30, level: 3,
+                          description: "标准化应急处置流程总览", hasChildren: false },
+                        { id: "detection", name: "故障发现", group: "center", size: 22, level: 3,
+                          description: "故障检测、识别和初步判断程序", hasChildren: true },
+                        { id: "reporting", name: "信息报告", group: "center", size: 22, level: 3,
+                          description: "故障信息的上报和通知流程", hasChildren: true },
+                        { id: "response", name: "应急响应", group: "center", size: 22, level: 3,
+                          description: "应急预案启动和人员调配", hasChildren: true },
+                        { id: "disposal", name: "现场处置", group: "center", size: 22, level: 3,
+                          description: "具体的故障处置和修复操作", hasChildren: true },
+                        { id: "recovery", name: "恢复运营", group: "center", size: 22, level: 3,
+                          description: "系统恢复和运营重启程序", hasChildren: true }
+                    ],
+                    links: [
+                        { source: "procedures", target: "detection", strength: 0.9 },
+                        { source: "detection", target: "reporting", strength: 0.9 },
+                        { source: "reporting", target: "response", strength: 0.9 },
+                        { source: "response", target: "disposal", strength: 0.9 },
+                        { source: "disposal", target: "recovery", strength: 0.9 }
+                    ]
+                },
+                
+                // 安全防护措施的子节点
+                safety_measures: {
+                    nodes: [
+                        { id: "safety_measures", name: "安全防护措施", group: "center", size: 30, level: 3,
+                          description: "安全防护措施总览", hasChildren: false },
+                        { id: "personnel_protection", name: "人员防护", group: "center", size: 22, level: 3,
+                          description: "作业人员的安全防护装备和措施", hasChildren: true },
+                        { id: "equipment_protection", name: "设备防护", group: "center", size: 22, level: 3,
+                          description: "设备和系统的保护措施", hasChildren: true },
+                        { id: "site_security", name: "现场警戒", group: "center", size: 22, level: 3,
+                          description: "现场安全警戒和隔离措施", hasChildren: true },
+                        { id: "emergency_communication", name: "应急通信", group: "center", size: 22, level: 3,
+                          description: "应急情况下的通信保障", hasChildren: true }
+                    ],
+                    links: [
+                        { source: "safety_measures", target: "personnel_protection", strength: 0.8 },
+                        { source: "safety_measures", target: "equipment_protection", strength: 0.8 },
+                        { source: "safety_measures", target: "site_security", strength: 0.8 },
+                        { source: "safety_measures", target: "emergency_communication", strength: 0.8 }
+                    ]
+                }
+            },
+            
+            // 第四层：详细处置方案
+            level4: {
+                // 信号设备故障的子节点
+                signal_equipment: {
+                    nodes: [
+                        { id: "signal_equipment", name: "信号设备故障", group: "equipment", size: 30, level: 4,
+                          description: "信号设备故障处置总览", hasChildren: false },
+                        { id: "interlocking_fault", name: "联锁区故障", group: "equipment", size: 22, level: 4,
+                          description: "联锁设备异常时的应急处置方案", hasChildren: true },
+                        { id: "track_circuit_fault", name: "轨道电路故障", group: "equipment", size: 22, level: 4,
+                          description: "轨道电路异常的检测和处置方法", hasChildren: true },
+                        { id: "section_fault", name: "区段故障", group: "equipment", size: 18, level: 4,
+                          description: "轨道电路区段故障的应急处置方案", hasChildren: true },
+                        { id: "axle_counter_interference", name: "计轴受扰", group: "equipment", size: 18, level: 4,
+                          description: "计轴设备受到干扰时的处置方法", hasChildren: true },
+                        { id: "turnout_fault", name: "道岔故障", group: "equipment", size: 22, level: 4,
+                          description: "道岔设备故障的应急处置", hasChildren: true },
+                        { id: "ats_fault", name: "ATS故障", group: "equipment", size: 22, level: 4,
+                          description: "列车自动监督系统故障处置", hasChildren: true },
+                        { id: "phone_block", name: "电话闭塞法", group: "equipment", size: 18, level: 4,
+                          description: "联锁区故障时采用电话闭塞法进行列车运行控制", hasChildren: true },
+                        { id: "manual_turnout", name: "手摇道岔", group: "equipment", size: 18, level: 4,
+                          description: "道岔故障时手动操作道岔设备", hasChildren: true },
+                        { id: "manual_dispatch", name: "人工调度", group: "equipment", size: 18, level: 4,
+                          description: "ATS故障时采用人工调度方式", hasChildren: false },
+                        { id: "degraded_operation", name: "降级运行", group: "equipment", size: 18, level: 4,
+                          description: "ATS故障时的系统降级运行模式", hasChildren: false },
+                        { id: "section_clear", name: "区故解", group: "equipment", size: 16, level: 5,
+                          description: "区段故障解除操作", hasChildren: false },
+                        { id: "route_cancel", name: "排列进路再取消", group: "equipment", size: 16, level: 5,
+                          description: "重新排列进路后取消的操作", hasChildren: false },
+                        { id: "axle_preset", name: "计轴预复位", group: "equipment", size: 16, level: 5,
+                          description: "计轴设备预复位操作", hasChildren: false },
+                        { id: "guide_route", name: "引导进路", group: "equipment", size: 16, level: 5,
+                          description: "引导信号进路建立", hasChildren: false },
+                        { id: "manual_route_clear", name: "人解进路", group: "equipment", size: 16, level: 5,
+                          description: "人工解除进路操作", hasChildren: false },
+                        { id: "turnout_manual_operation", name: "道岔单操", group: "equipment", size: 16, level: 5,
+                          description: "道岔单独操作", hasChildren: false }
+                    ],
+                    links: [
+                        { source: "signal_equipment", target: "interlocking_fault", strength: 0.8 },
+                        { source: "signal_equipment", target: "track_circuit_fault", strength: 0.8 },
+                        { source: "track_circuit_fault", target: "section_fault", strength: 0.9 },
+                        { source: "track_circuit_fault", target: "axle_counter_interference", strength: 0.9 },
+                        { source: "signal_equipment", target: "turnout_fault", strength: 0.8 },
+                        { source: "signal_equipment", target: "ats_fault", strength: 1 },
+                        { source: "interlocking_fault", target: "phone_block", strength: 0.9 },
+                        { source: "turnout_fault", target: "manual_turnout", strength: 0.9 },
+                        { source: "ats_fault", target: "manual_dispatch", strength: 0.7 },
+                        { source: "ats_fault", target: "degraded_operation", strength: 0.7 },
+                        { source: "section_fault", target: "section_clear", strength: 0.9 },
+                        { source: "section_fault", target: "route_cancel", strength: 0.9 },
+                        { source: "axle_counter_interference", target: "axle_preset", strength: 0.9 },
+                        { source: "axle_counter_interference", target: "guide_route", strength: 0.9 },
+                        { source: "axle_counter_interference", target: "manual_route_clear", strength: 0.9 },
+                        { source: "turnout_fault", target: "turnout_manual_operation", strength: 0.9 }
+                    ]
+                }
+            },
+            
+            // 第五级 - 具体操作细节
+            level5: {
+                // 电话闭塞法详细操作
+                phone_block: {
+                    nodes: [
+                        { id: "phone_block", name: "电话闭塞法", group: "equipment", size: 22, level: 5,
+                          description: "电话闭塞法总览", hasChildren: false },
+                        { id: "phone_block_procedure", name: "实施程序", group: "equipment", size: 16, level: 5,
+                          description: "电话闭塞法的标准实施程序和步骤", hasChildren: false },
+                        { id: "phone_block_safety", name: "安全要求", group: "equipment", size: 16, level: 5,
+                          description: "电话闭塞法实施时的安全注意事项", hasChildren: false },
+                        { id: "phone_block_communication", name: "通信确认", group: "equipment", size: 16, level: 5,
+                          description: "电话闭塞法中的通信联络和确认程序", hasChildren: false },
+                        { id: "phone_block_record", name: "记录要求", group: "equipment", size: 16, level: 5,
+                          description: "电话闭塞法实施过程中的记录和文档要求", hasChildren: false }
+                    ],
+                    links: [
+                        { source: "phone_block", target: "phone_block_procedure", strength: 1 },
+                        { source: "phone_block", target: "phone_block_safety", strength: 0.9 },
+                        { source: "phone_block", target: "phone_block_communication", strength: 0.8 },
+                        { source: "phone_block", target: "phone_block_record", strength: 0.7 }
+                    ]
+                },
+                
+                // 手摇道岔详细操作
+                manual_turnout: {
+                    nodes: [
+                        { id: "manual_turnout", name: "手摇道岔", group: "equipment", size: 22, level: 5,
+                          description: "手摇道岔总览", hasChildren: false },
+                        { id: "manual_turnout_preparation", name: "操作准备", group: "equipment", size: 16, level: 5,
+                          description: "手摇道岔操作前的准备工作和安全确认", hasChildren: false },
+                        { id: "manual_turnout_operation", name: "操作程序", group: "equipment", size: 16, level: 5,
+                          description: "手摇道岔的标准操作步骤和技术要求", hasChildren: false },
+                        { id: "manual_turnout_verification", name: "状态确认", group: "equipment", size: 16, level: 5,
+                          description: "手摇道岔操作后的状态检查和确认程序", hasChildren: false },
+                        { id: "manual_turnout_safety", name: "安全防护", group: "equipment", size: 16, level: 5,
+                          description: "手摇道岔操作过程中的安全防护措施", hasChildren: false }
+                    ],
+                    links: [
+                        { source: "manual_turnout", target: "manual_turnout_preparation", strength: 1 },
+                        { source: "manual_turnout", target: "manual_turnout_operation", strength: 0.9 },
+                        { source: "manual_turnout", target: "manual_turnout_verification", strength: 0.8 },
+                        { source: "manual_turnout", target: "manual_turnout_safety", strength: 0.7 }
+                    ]
+                }
+            }
+        };
+        
+        // 全局变量
+        let currentLevel = 1;
+        let currentParent = null;
+        let simulation;
+        let svg;
+        let width, height;
+        let nodes = [];
+        let links = [];
+        let nodeElements, linkElements, labelElements;
+        let tooltip;
+        let levelHistory = [];
+        
+        // 颜色映射
+        const colorMap = {
+            center: "#6c5ce7",
+            equipment: "#ff6b6b",
+            passenger: "#4ecdc4",
+            environment: "#45b7d1",
+            automatic: "#f9ca24"
+        };
+        
+        // 初始化
+        function init() {
+            svg = d3.select("#graph");
+            width = window.innerWidth;
+            height = window.innerHeight;
+            svg.attr("width", width).attr("height", height);
+            
+            // 创建tooltip
+            tooltip = d3.select("body").append("div")
+                .attr("class", "tooltip")
+                .style("opacity", 0);
+            
+            // 初始化力导向图
+            simulation = d3.forceSimulation()
+                .force("link", d3.forceLink().id(d => d.id).distance(100))
+                .force("charge", d3.forceManyBody().strength(-300))
+                .force("center", d3.forceCenter(width / 2, height / 2))
+                .force("collision", d3.forceCollide().radius(d => d.size + 10))
+                .alphaDecay(0.05)  // 加快衰减速度
+                .velocityDecay(0.6);  // 增加阻尼，减少震荡
+            
+            // 加载第一层数据
+            loadLevel(1);
+            
+            // 窗口大小改变时重新调整
+            window.addEventListener('resize', () => {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                svg.attr("width", width).attr("height", height);
+                simulation.force("center", d3.forceCenter(width / 2, height / 2));
+                simulation.alpha(0.1).restart();  // 进一步降低alpha值
+            });
+        }
+        
+        // 加载指定层级的数据
+        function loadLevel(level, parent = null) {
+            currentLevel = level;
+            currentParent = parent;
+            
+            let data;
+            if (level === 1) {
+                data = hierarchicalData.level1;
+            } else if (level === 2) {
+                data = hierarchicalData.level2;
+            } else if (level === 3 && parent) {
+                data = hierarchicalData.level3[parent];
+            } else if (level === 4 && parent) {
+                data = hierarchicalData.level4[parent];
+            } else if (level === 5 && parent) {
+                data = hierarchicalData.level5[parent];
+            }
+            
+            if (data) {
+                nodes = [...data.nodes];
+                links = [...data.links];
+                updateVisualization();
+                updateLevelInfo();
+            }
+        }
+        
+        // 更新可视化
+        function updateVisualization() {
+            // 清除现有元素
+            svg.selectAll("*").remove();
+            
+            // 创建连线
+            linkElements = svg.selectAll(".link")
+                .data(links)
+                .enter().append("line")
+                .attr("class", "link")
+                .attr("stroke-width", d => Math.sqrt(d.strength * 3));
+            
+            // 创建节点
+            nodeElements = svg.selectAll(".node")
+                .data(nodes)
+                .enter().append("circle")
+                .attr("class", "node")
+                .attr("r", d => d.size)
+                .attr("fill", d => colorMap[d.group] || "#95a5a6")
+                .attr("stroke", d => d.hasChildren ? "#FFD700" : "#34495e")
+                .attr("stroke-width", d => d.hasChildren ? 3 : 2)
+                .call(d3.drag()
+                    .on("start", dragstarted)
+                    .on("drag", dragged)
+                    .on("end", dragended))
+                .on("click", nodeClick)
+                .on("dblclick", nodeDblClick)
+                .on("mouseover", showTooltip)
+                .on("mouseout", hideTooltip);
+            
+            // 创建标签
+            labelElements = svg.selectAll(".node-label")
+                .data(nodes)
+                .enter().append("text")
+                .attr("class", "node-label")
+                .text(d => d.name)
+                .attr("font-size", d => Math.max(10, d.size / 3))
+                .style("text-anchor", "middle")
+                .style("dominant-baseline", "central");
+            
+            // 更新力导向图
+            simulation.nodes(nodes);
+            simulation.force("link").links(links);
+            simulation.alpha(0.3).restart();  // 降低初始alpha值，减少动画时间
+            
+            simulation.on("tick", () => {
+                linkElements
+                    .attr("x1", d => d.source.x)
+                    .attr("y1", d => d.source.y)
+                    .attr("x2", d => d.target.x)
+                    .attr("y2", d => d.target.y);
+                
+                nodeElements
+                    .attr("cx", d => d.x)
+                    .attr("cy", d => d.y);
+                
+                labelElements
+                    .attr("x", d => d.x)
+                    .attr("y", d => d.y);
+            });
+        }
+        
+        // 节点展开/收起
+        function expandNode(nodeId) {
+            const node = nodes.find(n => n.id === nodeId);
+            if (!node || !node.hasChildren) return;
+            
+            // 保存当前状态到历史记录
+            levelHistory.push({ level: currentLevel, parent: currentParent });
+            
+            if (currentLevel === 1) {
+                loadLevel(2);
+            } else if (currentLevel === 2) {
+                loadLevel(3, nodeId);
+            } else if (currentLevel === 3) {
+                loadLevel(4, nodeId);
+            } else if (currentLevel === 4) {
+                loadLevel(5, nodeId);
+            }
+        }
+        
+        // 节点单击事件
+        function nodeClick(event, d) {
+            // 如果是第五层的特定节点，直接跳转到详细页面
+            if (d.level === 5) {
+                if (d.id === 'phone_block') {
+                    window.open('phone-block-detail.html', '_blank');
+                    return;
+                } else if (d.id === 'manual_turnout') {
+                    window.open('manual-switch-detail.html', '_blank');
+                    return;
+                }
+            }
+            
+            // 其他情况显示信息面板
+            showInfoPanel(d);
+        }
+        
+        // 节点双击事件
+        function nodeDblClick(event, d) {
+            event.stopPropagation();
+            expandNode(d.id);
+        }
+        
+        // 显示信息面板
+        function showInfoPanel(node) {
+            const panel = document.getElementById('infoPanel');
+            const title = document.getElementById('infoTitle');
+            const content = document.getElementById('infoContent');
+            
+            title.textContent = node.name;
+            content.innerHTML = `
+                <p><strong>描述：</strong>${node.description}</p>
+                <p><strong>层级：</strong>第${node.level}层</p>
+                <p><strong>类型：</strong>${getGroupName(node.group)}</p>
+                ${node.hasChildren ? '<p><strong>操作：</strong>双击展开子节点</p>' : ''}
+            `;
+            
+            panel.style.display = 'block';
+        }
+        
+        // 关闭信息面板
+        function closeInfoPanel() {
+            document.getElementById('infoPanel').style.display = 'none';
+        }
+        
+        // 获取组名称
+        function getGroupName(group) {
+            const groupNames = {
+                center: "核心节点",
+                equipment: "设备类故障",
+                passenger: "乘客事务类",
+                environment: "环境类应急",
+                automatic: "全自动运行"
+            };
+            return groupNames[group] || "其他";
+        }
+        
+        // 显示提示信息
+        function showTooltip(event, d) {
+            tooltip.style("opacity", .9);
+            tooltip.html(`<strong>${d.name}</strong><br/>${d.description}`)
+                .style("left", (event.pageX + 10) + "px")
+                .style("top", (event.pageY - 28) + "px");
+        }
+        
+        // 隐藏提示信息
+        function hideTooltip() {
+            tooltip.style("opacity", 0);
+        }
+        
+        // 返回上级
+        function goBack() {
+            if (levelHistory.length > 0) {
+                const lastState = levelHistory.pop();
+                loadLevel(lastState.level, lastState.parent);
+            }
+        }
+        
+        // 重置视图
+        function resetView() {
+            levelHistory = [];
+            loadLevel(1);
+        }
+        
+        // 暂停/继续模拟
+        function toggleSimulation() {
+            if (simulation.alpha() > 0) {
+                simulation.stop();
+            } else {
+                simulation.alpha(0.1).restart();  // 进一步降低alpha值
+            }
+        }
+        
+        // 过滤节点
+        function filterNodes(category) {
+            // 更新按钮状态
+            document.querySelectorAll('.control-group button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            if (category === 'all') {
+                nodeElements.style('opacity', 1);
+                labelElements.style('opacity', 1);
+                linkElements.style('opacity', 1);
+            } else {
+                nodeElements.style('opacity', d => d.group === category || d.group === 'center' ? 1 : 0.2);
+                labelElements.style('opacity', d => d.group === category || d.group === 'center' ? 1 : 0.2);
+                linkElements.style('opacity', d => {
+                    const sourceNode = nodes.find(n => n.id === d.source.id);
+                    const targetNode = nodes.find(n => n.id === d.target.id);
+                    return (sourceNode.group === category || sourceNode.group === 'center' ||
+                            targetNode.group === category || targetNode.group === 'center') ? 1 : 0.2;
+                });
+            }
+        }
+        
+        // 更新层级信息
+        function updateLevelInfo() {
+            const levelText = document.getElementById('current-level-text');
+            let text = `第${currentLevel}层`;
+            
+            if (currentLevel === 1) {
+                text += " - 城市轨道交通应急处置";
+            } else if (currentLevel === 2) {
+                text += " - 主要分类";
+            } else if (currentLevel === 3) {
+                text += " - 具体分类";
+            } else if (currentLevel === 4) {
+                text += " - 详细处置方案";
+            } else if (currentLevel === 5) {
+                text += " - 具体操作细节";
+            }
+            
+            if (currentParent) {
+                const parentNode = nodes.find(n => n.id === currentParent);
+                if (parentNode) {
+                    text += ` (${parentNode.name})`;
+                }
+            }
+            
+            levelText.textContent = text;
+        }
+        
+        // 快速访问功能
+        function openPhoneBlockDetail() {
+            window.open('phone-block-detail.html', '_blank');
+        }
+        
+        function openManualSwitchDetail() {
+            window.open('manual-switch-detail.html', '_blank');
+        }
+        
+        // 拖拽事件处理
+        function dragstarted(event, d) {
+            if (!event.active) simulation.alphaTarget(0.3).restart();
+            d.fx = d.x;
+            d.fy = d.y;
+        }
+        
+        function dragged(event, d) {
+            d.fx = event.x;
+            d.fy = event.y;
+        }
+        
+        function dragended(event, d) {
+            if (!event.active) simulation.alphaTarget(0);
+            d.fx = null;
+            d.fy = null;
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
